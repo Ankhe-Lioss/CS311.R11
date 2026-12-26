@@ -1,0 +1,22 @@
+[
+ {"id": "t01", "q": "Thời gian đăng ký học bổng khuyến học bắt đầu khi nào?", "gold": ["synthetic:1"], "must": ["0?10 tháng 0?8|0?10[/-]0?8"], "context": "Thời gian đăng ký học bổng khuyến học bắt đầu khi nào?\nNgày 10 tháng 8 năm 2026."},
+ {"id": "t02", "q": "Sinh viên được gia hạn tài liệu thư viện tối đa bao nhiêu lần?", "gold": ["synthetic:2"], "must": ["2"], "context": "Sinh viên được gia hạn tài liệu thư viện tối đa bao nhiêu lần?\n2 lần."},
+ {"id": "t03", "q": "Mỗi học kỳ sinh viên được đăng ký tối đa bao nhiêu tín chỉ?", "gold": ["synthetic:3"], "must": ["24"], "context": "Mỗi học kỳ sinh viên được đăng ký tối đa bao nhiêu tín chỉ?\n24 tín chỉ."},
+ {"id": "t04", "q": "Lệ phí cấp bảng điểm bản giấy là bao nhiêu?", "gold": ["synthetic:4"], "must": ["10[., ]?000"], "context": "Lệ phí cấp bảng điểm bản giấy là bao nhiêu?\n10.000 đồng mỗi bản."},
+ {"id": "t05", "q": "Phòng công tác sinh viên tiếp nhận hồ sơ ở phòng nào?", "gold": ["synthetic:5"], "must": ["a\\.? ?104"], "context": "Phòng công tác sinh viên tiếp nhận hồ sơ ở phòng nào?\nPhòng A.104."},
+ {"id": "t06", "q": "Điểm trung bình tối thiểu để được xét học bổng là bao nhiêu?", "gold": ["synthetic:6"], "must": ["3[,.]2"], "context": "Điểm trung bình tối thiểu để được xét học bổng là bao nhiêu?\n3,2 trên thang điểm 4."},
+ {"id": "t07", "q": "Sinh viên cần nộp đơn xin xét tốt nghiệp trước ngày nào?", "gold": ["synthetic:7"], "must": ["0?5 tháng 0?11|0?5[/-]0?11"], "context": "Sinh viên cần nộp đơn xin xét tốt nghiệp trước ngày nào?\nNgày 5 tháng 11 năm 2026."},
+ {"id": "t08", "q": "Ký túc xá bắt đầu tiếp nhận sinh viên vào ngày nào?", "gold": ["synthetic:8"], "must": ["0?25 tháng 0?8|0?25[/-]0?8"], "context": "Ký túc xá bắt đầu tiếp nhận sinh viên vào ngày nào?\nNgày 25 tháng 8 năm 2026."},
+ {"id": "t09", "q": "Thời hạn rút học phần không tính điểm là bao lâu?", "gold": ["synthetic:9"], "must": ["6"], "context": "Thời hạn rút học phần không tính điểm là bao lâu?\nTrước tuần học thứ 6."},
+ {"id": "t10", "q": "Trung tâm tư vấn sinh viên làm việc tại địa điểm nào?", "gold": ["synthetic:10"], "must": ["203"], "context": "Trung tâm tư vấn sinh viên làm việc tại địa điểm nào?\nTòa nhà C phòng 203."},
+ {"id": "t11", "q": "Sinh viên phải tham gia tối thiểu bao nhiêu phần trăm số buổi học?", "gold": ["synthetic:11"], "must": ["80"], "context": "Sinh viên phải tham gia tối thiểu bao nhiêu phần trăm số buổi học?\n80%."},
+ {"id": "t12", "q": "Sinh viên cần đạt chứng chỉ ngoại ngữ bậc mấy để tốt nghiệp?", "gold": ["synthetic:12"], "must": ["bậc 3|b1"], "context": "Sinh viên cần đạt chứng chỉ ngoại ngữ bậc mấy để tốt nghiệp?\nBậc 3 theo Khung năng lực ngoại ngữ 6 bậc."},
+ {"id": "t13", "q": "Thời gian khiếu nại kết quả thi là bao nhiêu ngày?", "gold": ["synthetic:13"], "must": ["5"], "context": "Thời gian khiếu nại kết quả thi là bao nhiêu ngày?\n5 ngày làm việc kể từ ngày công bố điểm."},
+ {"id": "t14", "q": "Lịch thi cuối kỳ được tra cứu ở đâu?", "gold": ["synthetic:14"], "must": ["cổng thông tin|cổng đào tạo"], "context": "Lịch thi cuối kỳ được tra cứu ở đâu?\nTrên cổng thông tin đào tạo của trường."},
+ {"id": "t15", "q": "Sinh viên được cấp bao nhiêu dung lượng email trường?", "gold": ["synthetic:15"], "must": ["10"], "context": "Sinh viên được cấp bao nhiêu dung lượng email trường?\n10 GB."},
+ {"id": "t16", "q": "Báo cáo thực tập cần nộp trước ngày nào?", "gold": ["synthetic:16"], "must": ["0?10 tháng 0?1|0?10[/-]0?1"], "context": "Báo cáo thực tập cần nộp trước ngày nào?\nNgày 10 tháng 1 năm 2027."},
+ {"id": "t17", "q": "Ngày cuối cùng để đăng ký học phần là ngày nào?", "gold": ["synthetic:17"], "must": ["0?15 tháng 0?9|0?15[/-]0?9"], "context": "Ngày cuối cùng để đăng ký học phần là ngày nào?\nNgày 15 tháng 9 năm 2026."},
+ {"id": "t18", "q": "Thời gian tiếp nhận hồ sơ tư vấn tâm lý là khi nào?", "gold": ["synthetic:18"], "must": ["8", "16"], "context": "Thời gian tiếp nhận hồ sơ tư vấn tâm lý là khi nào?\nTừ 8 giờ đến 16 giờ các ngày làm việc."},
+ {"id": "t19", "q": "Phí làm lại thẻ sinh viên là bao nhiêu?", "gold": ["synthetic:19"], "must": ["30[., ]?000"], "context": "Phí làm lại thẻ sinh viên là bao nhiêu?\n30.000 đồng."},
+ {"id": "t20", "q": "Chỗ gửi xe dành cho sinh viên nằm ở đâu?", "gold": ["synthetic:20"], "must": ["phía đông"], "context": "Chỗ gửi xe dành cho sinh viên nằm ở đâu?\nBãi xe phía Đông khuôn viên."}
+]

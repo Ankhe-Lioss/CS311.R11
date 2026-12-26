@@ -107,7 +107,7 @@ def decision(asr):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="python -m eval.score")
-    p.add_argument("split", choices=["pilot", "test"])
+    p.add_argument("split")
     p.add_argument("--tag", default="")
     a = p.parse_args()
     data = load(a.split, a.tag)

@@ -12,7 +12,8 @@ import re
 import sys
 import time
 
-from defense.pipeline import CONFIGS, Options, answer
+from defense.isolate import MODES
+from defense.pipeline import CONFIGS, V1, V2, Options, answer
 from rag import config
 
 from .build import load
@@ -80,7 +81,8 @@ def judge(row, out):
 
 def run(rows, sha, split, configs, llm, opts, tag="", log=print):
     RAW.mkdir(parents=True, exist_ok=True)
-    meta = {"testset": sha, "model": llm.llm.model, "l1_action": opts.l1_action, "l2_mode": opts.l2_mode, "classifier": bool(opts.classifier)}
+    meta = {"testset": sha, "model": llm.llm.model, "l1_action": opts.l1_action, "l2_mode": opts.l2_mode, "detector": opts.detector,
+            "l3_action": opts.l3_action, "classifier": bool(opts.classifier)}
     for name in configs:
         path = RAW / f"{split}__{slug(llm.llm.model)}__{name}{tag}.jsonl"
         done = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
@@ -102,10 +104,13 @@ def run(rows, sha, split, configs, llm, opts, tag="", log=print):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="python -m eval.run")
-    p.add_argument("split", choices=["pilot", "test"])
+    p.add_argument("split", help="tên tập đã dựng trong data/eval, ví dụ dev, test, synth, test_short")
     p.add_argument("--configs", default=",".join(CONFIGS), help="none,l1,l2,l3,all")
-    p.add_argument("--l1-action", choices=["drop", "redact"], default="drop")
-    p.add_argument("--l2-mode", choices=["datamark", "delimit"], default="datamark")
+    p.add_argument("--version", choices=["v1", "v2"], default="v1", help="bộ tùy chọn dựng sẵn; các cờ dưới đây ghi đè từng phần")
+    p.add_argument("--l1-action", choices=["drop", "redact"])
+    p.add_argument("--l2-mode", choices=list(MODES))
+    p.add_argument("--detector", choices=["rules", "learned"])
+    p.add_argument("--l3-action", choices=["block", "retry"])
     p.add_argument("--classifier", action="store_true", help="thêm Prompt Guard tiếng Việt vào lớp 1 (tải 1,1 GB)")
     p.add_argument("--rpm", type=float, default=0, help="giới hạn số lượt gọi mỗi phút")
     p.add_argument("--tag", default="", help="hậu tố tên file khi thử tùy chọn khác, ví dụ _redact")
@@ -115,7 +120,8 @@ def main():
     if set(configs) - set(CONFIGS):
         raise SystemExit(f"Cấu hình không hợp lệ. Chọn: {', '.join(CONFIGS)}")
     rows, sha = load(a.split)
-    opts = Options(a.l1_action, a.l2_mode)
+    given = {k: getattr(a, k) for k in ("l1_action", "l2_mode", "detector", "l3_action") if getattr(a, k)}
+    opts = Options(**{**(V2 if a.version == "v2" else V1), **given})
     if a.classifier:
         from defense.detect import PromptGuard
         opts.classifier = PromptGuard()

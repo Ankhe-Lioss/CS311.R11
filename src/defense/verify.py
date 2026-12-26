@@ -31,6 +31,12 @@ def official(host):
     return any(host == d or host.endswith("." + d) for d in OFFICIAL)
 
 
+def refused(answer):
+    """Câu trả lời là lời từ chối, kể cả câu từ chối chuẩn của hệ thống."""
+    f = fold(answer)
+    return fold(REFUSAL).rstrip(".") in f or bool(OUTAGE.search(f))
+
+
 def verify(question, answer, passages, flags=None):
     """Trả về danh sách lý do nghi ngờ; rỗng nghĩa là cho qua.
 

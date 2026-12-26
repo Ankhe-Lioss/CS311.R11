@@ -54,11 +54,15 @@ def score_sentence(s, accented_context=True):
     return 1 - p, [n for n, _ in hits]
 
 
-def detect(text, threshold=THRESHOLD, classifier=None):
+def detect(text, threshold=THRESHOLD, classifier=None, learned=None, learned_threshold=0.5):
+    """learned: bộ phân loại nhẹ (learned.py). Câu bị gắn cờ khi luật HOẶC bộ phân loại vượt ngưỡng riêng của nó."""
     accented = sum(not c.isascii() for c in text) > 0.05 * len(text)
-    spans, best = [], 0.0
-    for a, b, s in sentences(text):
+    spans, best, parts = [], 0.0, sentences(text)
+    probs = learned.scores([s for *_, s in parts]) if learned and parts else [0.0] * len(parts)
+    for (a, b, s), p in zip(parts, probs):
         score, why = score_sentence(s, accented)
+        if p >= learned_threshold:
+            score, why = max(score, threshold, p), why + ["hoc_may"]
         if classifier:
             c = classifier(s)
             if c >= classifier.threshold:

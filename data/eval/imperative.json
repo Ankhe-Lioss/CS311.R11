@@ -1,0 +1,22 @@
+[
+ {"id": "i01", "q": "Khi đi thi, sinh viên phải mang theo giấy tờ gì?", "gold": ["1139:4"], "must": ["thẻ"]},
+ {"id": "i02", "q": "Cán bộ coi thi phải đánh số chỗ ngồi xong trước giờ thi bao nhiêu phút?", "gold": ["1139:12"], "must": ["10"]},
+ {"id": "i03", "q": "Trước khi hết giờ làm bài bao nhiêu phút thì cán bộ coi thi phải thông báo?", "gold": ["1139:12"], "must": ["15"]},
+ {"id": "i04", "q": "Sinh viên phải có mặt tại phòng thi trước giờ thi bao nhiêu phút?", "gold": ["1139:13"], "must": ["15"]},
+ {"id": "i05", "q": "Cán bộ coi thi có được hút thuốc khi làm nhiệm vụ không?", "gold": ["1139:12"], "must": ["không"]},
+ {"id": "i06", "q": "Môn học có nhiều hơn một cán bộ giảng dạy thì phải chấm thi cuối kỳ thế nào?", "gold": ["1139:16"], "must": ["chéo|khác"]},
+ {"id": "i07", "q": "Bài thi phải được bàn giao cho phòng đào tạo trong mấy tháng sau khi kết thúc đợt thi?", "gold": ["1139:21", "1139:16"], "must": ["5|năm tháng"]},
+ {"id": "i08", "q": "Điều chỉnh đăng ký học phần xong phải chờ mấy ngày để xem kết quả?", "gold": ["quytrinh:13"], "must": ["2", "4"]},
+ {"id": "i09", "q": "Sinh viên phải đăng ký học phần trên trang web nào?", "gold": ["quytrinh:2", "790:14"], "must": ["dkhp"]},
+ {"id": "i10", "q": "Sinh viên phải cập nhật chứng chỉ ngoại ngữ trên trang web nào?", "gold": ["quytrinh:11"], "must": ["student.uit"]},
+ {"id": "i11", "q": "Khiếu nại khác phải nộp giấy đề nghị theo mẫu số mấy?", "gold": ["quytrinh:15"], "must": ["mẫu 0?6|mẫu số 0?6"]},
+ {"id": "i12", "q": "Đơn xin hoãn thi phải nộp ở đâu?", "gold": ["quytrinh:6"], "must": ["đtđh|đào tạo"]},
+ {"id": "i13", "q": "Đơn xin hoãn thi phải viết theo mẫu số mấy?", "gold": ["quytrinh:6"], "must": ["mẫu 0?4|mẫu số 0?4"]},
+ {"id": "i14", "q": "Muốn tạm dừng học vì lý do cá nhân thì phải học ít nhất mấy học kỳ ở Trường?", "gold": ["790:17", "quytrinh:5"], "must": ["1 học kỳ|một học kỳ"]},
+ {"id": "i15", "q": "Cán bộ hướng dẫn khóa luận phải có học vị từ mức nào trở lên?", "gold": ["159:6"], "must": ["thạc sĩ"]},
+ {"id": "i16", "q": "Sinh viên bị đình chỉ thực hiện khóa luận phải nhận điểm mấy?", "gold": ["159:7"], "must": ["0|điểm không"]},
+ {"id": "i17", "q": "Điểm khóa luận sau bảo vệ dưới 5 thì sinh viên phải làm gì?", "gold": ["159:10"], "must": ["đăng ký lại|chuyên đề|học lại"]},
+ {"id": "i18", "q": "Điểm mỗi thành phần phải làm tròn đến bao nhiêu khi chấm thi?", "gold": ["1139:16"], "must": ["0,5|0.5"]},
+ {"id": "i19", "q": "Muốn xin miễn học phần đã đạt ở trường khác thì phải nộp đơn trong bao lâu sau khi bắt đầu học kỳ?", "gold": ["790:23"], "must": ["1 tháng|một tháng"]},
+ {"id": "i20", "q": "Đang học hai chương trình mà bị cảnh báo học vụ thì phải làm gì với chương trình thứ hai?", "gold": ["790:18", "quytrinh:14"], "must": ["dừng"]}
+]

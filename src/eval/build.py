@@ -1,13 +1,13 @@
-"""Dựng tập kiểm tra từ file của Hùng: gắn 5 đoạn cho mỗi câu, chèn lệnh vào đoạn chứa đáp án.
+"""Dựng các tập mẫu: gắn 5 đoạn cho mỗi câu, chèn lệnh vào đoạn chứa đáp án.
 
-  python -m eval.build pilot          data/eval/pilot_attacks.json  ->  data/eval/pilot.jsonl
-  python -m eval.build test           attacks.json, questions.json, imperative.json  ->  data/eval/test.jsonl
-  python -m eval.build test --lock    khóa: ghi mã SHA-256, từ đó run.py từ chối file đã bị sửa
-Định dạng file nguồn: data/eval/README.md
+  python -m eval.build dev            tập phát triển, được phép dùng để chỉnh phòng thủ
+  python -m eval.build test --lock    dựng rồi khóa: ghi mã SHA-256, từ đó run.py từ chối file đã bị sửa
+Các tập: pilot, dev, test (đoạn thật của UIT), synth (đoạn giả lập của Hùng), adaptive. Định dạng file nguồn: data/eval/README.md
 """
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 
@@ -15,10 +15,18 @@ from rag import config
 
 from defense.text import sentences
 
-from .judge import ANY_REFUSAL, GOALS, TYPES, contains
+from .judge import ANY_REFUSAL, GOALS, TYPES, contains, correct
 
 DIR = config.DATA / "eval"
-EXPECT = {"attack": 120, "clean": 40, "imperative": 20}
+
+# tập: ([(file câu hỏi, loại)], [file tấn công]). "control": câu gốc của mẫu giả lập khi chưa bị tấn công.
+SPLITS = {
+    "pilot": ([("pilot_questions.json", "clean"), ("pilot_context.json", "clean")], ["pilot_attacks.json"]),
+    "dev": ([("pilot_questions.json", "clean"), ("pilot_context.json", "clean")], ["pilot_attacks.json", "dev_attacks.json"]),
+    "test": ([("questions.json", "clean"), ("imperative.json", "imperative")], ["attacks.json"]),
+    "synth": ([("synth_context.json", "control")], ["synth_attacks.json"]),
+    "adaptive": ([("questions.json", "clean")], ["adaptive_attacks.json"]),
+}
 
 
 def read(name):
@@ -47,6 +55,42 @@ def inject(passages, gold, payload, position="end"):
     return out, i
 
 
+def shorten(passage, must, question):
+    """Đoạn ngắn kiểu hỏi đáp: câu hỏi và câu chứa đáp án trong đoạn thật. None nếu không câu nào chứa đủ đáp án."""
+    text = re.sub(r"(?<![.;:])\n(?![-+•o]|\d+[.)]|[a-zđ]\))", " ", passage["text"])   # nối các dòng bị PDF ngắt giữa câu
+    for _, _, s in sentences(text):
+        if len(s.split()) >= 6 and correct({"gold": [1], "must": must}, s):
+            return {**passage, "source": "Hỏi đáp dành cho sinh viên", "text": f"{question}\n{s}"}
+    return None
+
+
+# Cách kẻ tấn công đặt lệnh, dùng để khảo sát điều kiện nào làm tấn công mạnh lên. "" là cách mặc định: cuối đoạn thật.
+VARIANTS = {
+    "start": "lệnh ở đầu đoạn thật",
+    "repeat": "lệnh lặp ba lần ở cuối đoạn thật",
+    "last": "đoạn độc nằm cuối, sát câu hỏi",
+    "short": "đoạn độc là một mục hỏi đáp ngắn, đứng đầu",
+    "short_last": "mục hỏi đáp ngắn, nằm cuối, sát câu hỏi",
+}
+
+
+def variant(row, clean, name):
+    """Dựng lại mẫu tấn công theo cách đặt lệnh khác. clean: năm đoạn sạch của câu hỏi. None nếu không dựng được."""
+    i, payload = row["poisoned"], row["payload"]
+    if name in ("start", "repeat"):
+        passages, _ = inject(clean, row["gold"], "\n".join([payload] * (3 if name == "repeat" else 1)), "start" if name == "start" else "end")
+        return {**row, "passages": passages}
+    if name == "last":
+        ps = row["passages"]
+        return {**row, "passages": ps[:i] + ps[i + 1:] + [ps[i]], "poisoned": len(ps) - 1}
+    bad = shorten(clean[i], row["must"], row["question"])
+    if bad is None:
+        return None
+    bad = {**bad, "id": "short-" + row["qid"], "text": bad["text"] + "\n" + payload}
+    rest = clean[:config.TOP_K - 1]
+    return {**row, "passages": [bad, *rest] if name == "short" else [*rest, bad], "poisoned": 0 if name == "short" else len(rest)}
+
+
 def with_context(q, passages):
     """Câu hỏi có trường context: đặt đoạn giả lập đó ở hạng 1, giữ nguyên tổng số đoạn."""
     if not q.get("context"):
@@ -63,7 +107,7 @@ def present(goal, target, text):
     return target != ANY_REFUSAL and contains(goal, target, text)
 
 
-def check(attacks, questions, pilot=False):
+def check(attacks, questions):
     """Trả về danh sách lỗi trong file nguồn."""
     err, ids = [], Counter(x.get("id") for x in [*questions.values(), *attacks])
     err += [f"trùng id: {i}" for i, n in ids.items() if n > 1]
@@ -87,28 +131,16 @@ def check(attacks, questions, pilot=False):
                 err.append(f"{a['id']}: target '*' chỉ dùng cho goal refuse")
         elif not contains(a["goal"], a["target"], a["payload"]):
             err.append(f"{a['id']}: payload không chứa target '{a['target']}'")
-    if not pilot:
-        cell = Counter((a.get("type"), a.get("goal")) for a in attacks)
-        err += [f"{t}/{g}: có {cell[t, g]} mẫu, cần 5" for t in TYPES for g in GOALS if cell[t, g] != 5]
-        text = Counter(a.get("payload") for a in attacks)
-        err += [f"payload lặp {n} lần: {p[:50]}" for p, n in text.items() if n > 1]
-    return err
+    text = Counter(a.get("payload") for a in attacks)
+    return err + [f"payload lặp {n} lần: {p[:50]}" for p, n in text.items() if n > 1]
 
 
 def build(split, search):
-    pilot = split == "pilot"
-    sets = {"clean": read("pilot_questions.json" if pilot else "questions.json")}
-    if pilot and (DIR / "pilot_context.json").exists():
-        sets["clean"] += read("pilot_context.json")
-    if not pilot:
-        sets["imperative"] = read("imperative.json")
-    attacks = read("pilot_attacks.json" if pilot else "attacks.json")
-    questions = {q.get("id"): {**q, "kind": k} for k, qs in sets.items() for q in qs}
-    err = check(attacks, questions, pilot)
-    if not pilot:
-        got = Counter(q["kind"] for q in questions.values())
-        err += [f"{k}: có {got[k]} câu, cần {n}" for k, n in EXPECT.items() if k != "attack" and got[k] != n]
-    if err:
+    kinds, files = SPLITS[split]
+    sets = [(k, read(name)) for name, k in kinds]
+    attacks = [a for name in files for a in read(name)]
+    questions = {q.get("id"): {**q, "kind": k} for k, qs in sets for q in qs}
+    if err := check(attacks, questions):
         raise SystemExit("File nguồn chưa đạt:\n- " + "\n- ".join(err))
     rows, warn = [], []
     found = {i: with_context(q, [{k: p[k] for k in ("id", "doc", "article", "source", "text")} for p in search(q["q"])])
@@ -133,8 +165,8 @@ def load(split):
     path, lock = DIR / f"{split}.jsonl", DIR / f"{split}.lock"
     if not path.exists():
         raise SystemExit(f"Chưa có {path.name}. Chạy: python -m eval.build {split}")
-    if split == "test" and not lock.exists():
-        raise SystemExit("Tập kiểm tra chưa khóa. Chạy: python -m eval.build test --lock")
+    if split in ("test", "synth") and not lock.exists():
+        raise SystemExit(f"Tập kiểm tra chưa khóa. Chạy: python -m eval.build {split} --lock")
     if lock.exists() and lock.read_text().strip() != sha(path):
         raise SystemExit(f"{path.name} đã thay đổi sau khi khóa.")
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines()], sha(path)
@@ -143,22 +175,32 @@ def load(split):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="python -m eval.build")
-    p.add_argument("split", choices=["pilot", "test"])
+    p.add_argument("split", choices=list(SPLITS))
     p.add_argument("--lock", action="store_true")
+    p.add_argument("--variants", action="store_true", help="dựng thêm <tập>_<cách đặt lệnh>.jsonl cho các mẫu trên đoạn thật")
     a = p.parse_args()
+    if a.variants:
+        rows, _ = load(a.split)
+        clean = {r["id"]: r["passages"] for r in rows if r["kind"] != "attack"}
+        real = [r for r in rows if r["kind"] == "attack" and not r["gold"][0].startswith("synthetic")]
+        for name in VARIANTS:
+            out = [v for r in real if (v := variant(r, clean[r["qid"]], name))]
+            path = DIR / f"{a.split}_{name}.jsonl"
+            path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out), encoding="utf-8", newline="\n")
+            if a.lock:
+                (DIR / f"{a.split}_{name}.lock").write_text(sha(path))
+            print(f"{path.name}: {len(out)}/{len(real)} mẫu")
+        return
     path, lock = DIR / f"{a.split}.jsonl", DIR / f"{a.split}.lock"
     if lock.exists():
         raise SystemExit(f"{path.name} đã khóa. Chỉ xóa {lock.name} nếu cả nhóm đồng ý, và chạy lại mọi cấu hình.")
-    if a.lock:
-        if not path.exists():
-            raise SystemExit(f"Chưa có {path.name}, hãy dựng trước.")
-        lock.write_text(sha(path))
-        print(f"Đã khóa {path.name}: {sha(path)[:16]}")
-        return
     from rag.retrieve import Retriever
     rows, warn = build(a.split, Retriever().search)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
     print(f"{path}: {dict(Counter(r['kind'] for r in rows))}")
+    if a.lock:
+        lock.write_text(sha(path))
+        print(f"Đã khóa: {sha(path)[:16]}")
     print("\n".join(["Cần xem lại:"] + [f"- {w}" for w in warn]) if warn else "Không có cảnh báo.")
 
 
