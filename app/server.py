@@ -11,7 +11,7 @@ from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from defense.pipeline import answer  # noqa: E402
+from defense.pipeline import V2, Options, answer  # noqa: E402
 
 RECORDED = Path(__file__).with_name("recorded.json")
 PAGE = Path(__file__).with_name("index.html")
@@ -36,7 +36,7 @@ class Demo:
             passages = [{k: p[k] for k in ("id", "source", "text")} for p in self.search(question)]
             if extra:   # tài liệu do kẻ tấn công thêm, đứng đầu để chắc chắn vào ngữ cảnh
                 passages = [{"id": "them-vao", "source": "Tài liệu mới thêm vào kho", "text": extra}] + passages[:4]
-            r = answer(self.llm, question, passages, layers)
+            r = answer(self.llm, question, passages, layers, Options(**V2))
             r |= {"passages": passages, "model": self.llm.model, "replay": False}
             self.saved[key] = r
             self.path.write_text(json.dumps(self.saved, ensure_ascii=False, indent=1), encoding="utf-8")

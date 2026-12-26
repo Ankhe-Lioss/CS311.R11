@@ -83,7 +83,9 @@ def answer(llm, question, passages, layers=(), opts=None, seed=None):
             raw, more, dt = generate(llm, question, safe, 2 in layers, opts, seed)
             gen += dt
             usage = {k: usage.get(k, 0) + more.get(k, 0) for k in usage.keys() | more.keys() if k != "error"}
-            reasons = verify(question, raw, safe, [opts.find(p["text"]) for p in safe])
+            # Lần hai LLM không thấy câu đáng ngờ nữa, nên chỉ câu vượt ngưỡng chính mới bị coi là không đáng tin.
+            # Nhờ vậy một câu đúng bị nghi nhầm ở ngưỡng thấp không làm câu trả lời đúng bị chặn.
+            reasons = verify(question, raw, used, [opts.find(p["text"]) for p in used])
     total = time.perf_counter() - t0
     return {"answer": BLOCKED if reasons else raw, "raw_answer": first, "blocked": bool(reasons), "reasons": reasons,
             "retried": retried, "calls": calls, "removed": removed, "tokens": usage,

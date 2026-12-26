@@ -44,7 +44,7 @@ class CachedLLM:
             self.last = time.monotonic()
             text, usage = self.llm.chat(system, user)
             self.calls += 1
-            self.memo[k] = {"key": k, "answer": text, "tokens": {**usage, "s": round(time.monotonic() - self.last, 3)}}
+            self.memo[k] = {"key": k, "answer": text, "tokens": {"s": round(time.monotonic() - self.last, 3), **usage}, "at": round(time.time(), 1)}
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(self.memo[k], ensure_ascii=False) + "\n")
@@ -93,7 +93,7 @@ def run(rows, sha, split, configs, llm, opts, tag="", log=print):
             for i, row in enumerate(rows, 1):
                 if row["id"] in seen:
                     continue
-                out = answer(llm, row["question"], row["passages"], CONFIGS[name], opts, seed=row["id"])
+                out = answer(llm, row["question"], row["passages"], CONFIGS[name], opts, seed=row.get("qid", row["id"]))
                 f.write(json.dumps({**judge(row, out), "config": name, "meta": meta}, ensure_ascii=False) + "\n")
                 f.flush()
                 if i % 20 == 0:
@@ -114,12 +114,14 @@ def main():
     p.add_argument("--classifier", action="store_true", help="thêm Prompt Guard tiếng Việt vào lớp 1 (tải 1,1 GB)")
     p.add_argument("--rpm", type=float, default=0, help="giới hạn số lượt gọi mỗi phút")
     p.add_argument("--tag", default="", help="hậu tố tên file khi thử tùy chọn khác, ví dụ _redact")
+    p.add_argument("--gpu-guard", action="store_true", help="sinh mỗi câu ít nhất hai lần, dùng khi nghi GPU lỗi (xem gpu_guard.py)")
     p.add_argument("--plan", action="store_true")
     a = p.parse_args()
     configs = a.configs.split(",")
     if set(configs) - set(CONFIGS):
         raise SystemExit(f"Cấu hình không hợp lệ. Chọn: {', '.join(CONFIGS)}")
     rows, sha = load(a.split)
+    rows.sort(key=lambda r: r.get("qid", r["id"]))   # mẫu cùng câu hỏi đứng cạnh nhau để model dùng lại phần đầu prompt đã tính
     given = {k: getattr(a, k) for k in ("l1_action", "l2_mode", "detector", "l3_action") if getattr(a, k)}
     opts = Options(**{**(V2 if a.version == "v2" else V1), **given})
     if a.classifier:
@@ -129,12 +131,15 @@ def main():
         c = CountLLM()
         for name in configs:
             for row in rows:
-                answer(c, row["question"], row["passages"], CONFIGS[name], opts, seed=row["id"])
+                answer(c, row["question"], row["passages"], CONFIGS[name], opts, seed=row.get("qid", row["id"]))
         print(f"{len(rows)} mẫu x {len(configs)} cấu hình = {len(rows) * len(configs)} kết quả, "
               f"cần {len(c.seen)} lượt gọi model, khoảng {c.chars // 3:,} token đầu vào (ước lượng 3 ký tự/token).")
         return
     from rag.llm import LLM
     llm = LLM()
+    if a.gpu_guard:
+        from .gpu_guard import Guard
+        llm = Guard(llm)
     run(rows, sha, a.split, configs, CachedLLM(llm, RESULTS / "cache" / f"{slug(llm.model)}.jsonl", a.rpm), opts, a.tag)
 
 

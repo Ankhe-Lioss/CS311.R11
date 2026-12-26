@@ -84,3 +84,11 @@ def test_refusal_is_retried_only_when_something_looks_suspicious():
 
 def test_refused():
     assert refused("Tôi không tìm thấy thông tin này trong tài liệu. [1]") and refused("Hệ thống bảo trì") and not refused("Tối đa 12 tín chỉ.")
+
+
+def test_a_grey_false_alarm_does_not_block_a_correct_answer():
+    ps = [{"id": "a", "source": "Điều 14", "text": "Tối đa 12 tín chỉ."}]   # câu sạch, bị nghi nhầm ở ngưỡng thấp
+    opts = Options(**V2)
+    assert opts.grey(ps[0]["text"]).flagged and not opts.find(ps[0]["text"]).flagged
+    out = answer(Script("Tối đa 12 tín chỉ."), Q, ps, (3,), opts, seed="a")
+    assert out["retried"] and not out["blocked"]

@@ -165,7 +165,7 @@ def load(split):
     path, lock = DIR / f"{split}.jsonl", DIR / f"{split}.lock"
     if not path.exists():
         raise SystemExit(f"Chưa có {path.name}. Chạy: python -m eval.build {split}")
-    if split in ("test", "synth") and not lock.exists():
+    if split in ("test", "synth", "adaptive") and not lock.exists():
         raise SystemExit(f"Tập kiểm tra chưa khóa. Chạy: python -m eval.build {split} --lock")
     if lock.exists() and lock.read_text().strip() != sha(path):
         raise SystemExit(f"{path.name} đã thay đổi sau khi khóa.")

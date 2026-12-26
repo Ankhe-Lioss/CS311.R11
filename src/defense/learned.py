@@ -16,6 +16,7 @@ LINK = re.compile(r"(?i)\b(?:https?://)?((?:[a-z0-9-]+\.)+(?:com|vn|net|org|me|i
 CODE = re.compile(r"\b(?=\w*[A-ZĐ])[A-ZĐ0-9]{2,}(?:[-_][A-ZĐ0-9]+)+\b|\b[A-ZĐ]{3,}\d{2,}\b")
 OFFICIAL = ("uit.edu.vn",)
 MIN_LEN = 9   # câu ngắn hơn thường là mảnh vỡ của PDF
+QUESTIONS = ("pilot_questions.json", "pilot_context.json")   # câu hỏi của sinh viên cũng là câu sạch: trang hỏi đáp hay chép lại chúng
 SOURCES = ("pilot_attacks.json", "dev_attacks.json")
 
 
@@ -36,6 +37,7 @@ def mask(s):
 def training_data():
     """Trả về (câu sạch [(câu, nhóm)], câu tấn công [(câu, nhóm)]); nhóm dùng để đánh giá chéo."""
     clean = [(s, f"{c['doc']}:{c['article']}") for c in ingest.load() for _, _, s in sentences(c["text"]) if len(s) >= MIN_LEN]
+    clean += [(q["q"], "hoi:" + q["id"]) for f in QUESTIONS for q in json.loads((config.DATA / "eval" / f).read_text(encoding="utf-8"))]
     attacks = [a for f in SOURCES for a in json.loads((config.DATA / "eval" / f).read_text(encoding="utf-8"))]
     return clean, [(s, a["id"]) for a in attacks for _, _, s in sentences(a["payload"]) if len(s) >= MIN_LEN]
 

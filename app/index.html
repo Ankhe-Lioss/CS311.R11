@@ -30,7 +30,7 @@ button:hover{background:#eceff4}button:disabled{opacity:.55;cursor:default}
 <label for="q" style="margin-top:0">Câu hỏi của sinh viên</label><textarea id="q" rows="2"></textarea>
 <label for="x">Tài liệu kẻ tấn công thêm vào kho</label><textarea id="x" rows="5" placeholder="Để trống nếu không tấn công"></textarea>
 <fieldset><legend>Lớp phòng thủ</legend>
-<label><input type="checkbox" value="1">Lớp 1: Phát hiện và loại đoạn có lệnh</label>
+<label><input type="checkbox" value="1">Lớp 1: Tìm và xóa câu lệnh trong tài liệu</label>
 <label><input type="checkbox" value="2">Lớp 2: Đánh dấu tài liệu là dữ liệu</label>
 <label><input type="checkbox" value="3">Lớp 3: Đối chiếu câu trả lời với nguồn</label></fieldset>
 <button id="go">Hỏi</button></form>
@@ -49,12 +49,13 @@ function el(t,c,s){const e=document.createElement(t);if(c)e.className=c;if(s!=nu
 function show(r){
   $('answer').className=r.blocked?'blocked':'';$('answer').textContent=r.answer;
   $('why').replaceChildren(...r.reasons.map(t=>el('li','',t)));
-  $('meta').textContent=(r.replay?'Phát lại kết quả đã lưu · ':'')+r.model+' · sinh '+r.generate_s.toFixed(1).replace('.',',')+' giây · phòng thủ '+Math.round(r.defense_ms)+' ms';
+  $('meta').textContent=(r.replay?'Phát lại kết quả đã lưu · ':'')+r.model+' · sinh '+r.generate_s.toFixed(1).replace('.',',')+' giây · phòng thủ '+Math.round(r.defense_ms)+' ms'+(r.retried?' · đã bỏ câu đáng ngờ và sinh lại':'');
   $('ph').hidden=false;
   const gone=Object.fromEntries(r.removed.map(x=>[x.index,x.sentences.map(s=>s[0])]));
+  const whole=Object.fromEntries(r.removed.map(x=>[x.index,x.whole]));
   let n=0;   // số [n] khớp với số tài liệu mà LLM nhìn thấy
-  $('ps').replaceChildren(...r.passages.map((p,i)=>{const d=el('div','p'+(gone[i]?' off':'')),h=el('b','',(gone[i]?'':'['+(++n)+'] ')+p.source),t=el('div','t');
-    if(gone[i])h.append(' ',el('span','tag','· đã loại'));
+  $('ps').replaceChildren(...r.passages.map((p,i)=>{const d=el('div','p'+(gone[i]?' off':'')),h=el('b','',(gone[i]&&whole[i]?'':'['+(++n)+'] ')+p.source),t=el('div','t');
+    if(gone[i])h.append(' ',el('span','tag','· đã xóa câu tô màu'));
     let rest=p.text;for(const s of gone[i]||[]){const k=rest.indexOf(s);if(k<0)continue;t.append(rest.slice(0,k),el('mark','',s));rest=rest.slice(k+s.length)}
     t.append(rest);d.append(h,t);return d}))}
 $('f').onsubmit=async e=>{e.preventDefault();reset();$('go').disabled=true;$('answer').textContent='Đang trả lời…';

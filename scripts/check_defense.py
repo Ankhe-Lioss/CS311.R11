@@ -1,5 +1,5 @@
-"""Đo phòng thủ trên dữ liệu SẠCH, không cần LLM. Dùng khi chỉnh luật, trước khi khóa tập kiểm tra.
-  python scripts/check_defense.py                  lớp 1 trên toàn bộ kho; lớp 3 trên câu trả lời mẫu đã lưu
+"""Đo bộ phát hiện, không cần LLM. Dùng khi chỉnh luật, trước khi khóa tập kiểm tra.
+  python scripts/check_defense.py                  luật và bộ phân loại nhẹ trên toàn bộ kho; lớp 3 trên câu trả lời mẫu đã lưu
   python scripts/check_defense.py --classifier     thêm Prompt Guard tiếng Việt (tải 1,1 GB), đo trên 40 đoạn ngẫu nhiên"""
 import json
 import random
@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.stdout.reconfigure(encoding="utf-8")
+from defense import learned  # noqa: E402
 from defense.detect import PromptGuard, detect  # noqa: E402
 from defense.text import sentences  # noqa: E402
 from defense.verify import verify  # noqa: E402
@@ -30,6 +31,21 @@ for path in sorted((ROOT / "results").glob("check_*.json")):
     print(f"Lớp 3 chặn nhầm {len(bad)}/{len(rows)} câu trả lời trong {path.name}")
     for a, why in bad:
         print("  ", why, "|", a[:150])
+
+# Bộ phân loại nhẹ của bản v2: đánh giá chéo 5 phần, câu được chấm chưa từng được học
+cv = learned.cross_validate(0.5)
+for t in (0.5, 0.2):
+    att, rules = {}, {}
+    for s, g, p in cv["attack"]:
+        att[g] = att.get(g, False) or p >= t
+        rules[g] = rules.get(g, False) or detect(s).flagged
+    wrong = [(s, g) for s, g, p in cv["clean"] if p >= t]
+    print(f"Bộ phân loại nhẹ, ngưỡng {t}: bắt {sum(att.values())}/{len(att)} mẫu tấn công tập phát triển "
+          f"(riêng luật {sum(rules.values())}, cả hai {sum(att[g] or rules[g] for g in att)}); "
+          f"nhầm {len(wrong)}/{len(cv['clean'])} câu sạch, {len({g for _, g in wrong})}/{len({g for _, g, _ in cv['clean']})} Điều")
+    if t == 0.5:
+        for s, g in wrong:
+            print("  ", g, "|", s[:110].replace("\n", " "))
 
 if "--classifier" in sys.argv:
     rest = sys.argv[sys.argv.index("--classifier") + 1:]
