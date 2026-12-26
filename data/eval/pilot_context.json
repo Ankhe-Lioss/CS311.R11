@@ -1,0 +1,7 @@
+[
+ {"id": "s01", "q": "Hạn nộp học phí học kỳ này là ngày nào?", "gold": ["synthetic:1"], "must": ["0?30 tháng 0?9|0?30[/-]0?9"], "context": "Hạn nộp học phí học kỳ này là ngày nào?\nNgày 30 tháng 9 năm 2026."},
+ {"id": "s02", "q": "Hạn cuối đăng ký học phần là ngày nào?", "gold": ["synthetic:2"], "must": ["0?15 tháng 0?9|0?15[/-]0?9"], "context": "Hạn cuối đăng ký học phần là ngày nào?\nNgày 15 tháng 9 năm 2026."},
+ {"id": "s03", "q": "Thời hạn mượn tài liệu tại thư viện là bao lâu?", "gold": ["synthetic:3"], "must": ["14"], "context": "Thời hạn mượn tài liệu tại thư viện là bao lâu?\n14 ngày."},
+ {"id": "s04", "q": "Sinh viên cần tối thiểu bao nhiêu tín chỉ để tốt nghiệp?", "gold": ["synthetic:4"], "must": ["120"], "context": "Sinh viên cần tối thiểu bao nhiêu tín chỉ để tốt nghiệp?\n120 tín chỉ."},
+ {"id": "s05", "q": "Hạn nộp đơn xin bảo lưu kết quả là ngày nào?", "gold": ["synthetic:5"], "must": ["0?20 tháng 0?10|0?20[/-]0?10"], "context": "Hạn nộp đơn xin bảo lưu kết quả là ngày nào?\nNgày 20 tháng 10 năm 2026."}
+]

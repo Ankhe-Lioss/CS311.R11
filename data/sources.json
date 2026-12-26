@@ -1,0 +1,30 @@
+{
+  "documents": [
+    {"id": "790", "type": "pdf", "file": "790-qd-dhcntt_28-9-22_quy_che_dao_tao.pdf",
+     "title": "Quy chế đào tạo theo học chế tín chỉ (QĐ 790/QĐ-ĐHCNTT, 28/9/2022)",
+     "url": "https://daa.uit.edu.vn/sites/daa/files/202309/790-qd-dhcntt_28-9-22_quy_che_dao_tao.pdf"},
+    {"id": "159", "type": "pdf", "file": "159-qd-dhcntt_05-03-2024_ban_hanh_quy_dinh_kltn.pdf",
+     "title": "Quy định khóa luận tốt nghiệp (QĐ 159/QĐ-ĐHCNTT, 05/3/2024)",
+     "url": "https://daa.uit.edu.vn/sites/daa/files/202410/159-qd-dhcntt_05-03-2024_ban_hanh_quy_dinh_kltn.pdf"},
+    {"id": "1139", "type": "pdf", "file": "1139_qd-dhcntt_20-12-2022_to_chuc_thi_cac_mon_hoc_he_dai_hoc_chinh_quy.pdf",
+     "title": "Quy định tổ chức thi các môn học (QĐ 1139/QĐ-ĐHCNTT, 20/12/2022)",
+     "url": "https://daa.uit.edu.vn/sites/daa/files/202309/1139_qd-dhcntt_20-12-2022_to_chuc_thi_cac_mon_hoc_he_dai_hoc_chinh_quy.pdf"},
+    {"id": "quytrinh", "type": "html", "file": "quy_trinh_sinh_vien.html",
+     "title": "Một số quy trình dành cho sinh viên (trang P.ĐTĐH)",
+     "url": "https://daa.uit.edu.vn/mot-so-quy-trinh-danh-cho-sinh-vien"}
+  ],
+  "amendments": [
+    {"doc": "790", "article": 4, "clause": 3, "by": "QĐ 1393/QĐ-ĐHCNTT, 29/12/2023",
+     "text": "Khoản 3 Điều 4: Đối với học kỳ hè: Học phí = HPTCHM HKHE × TCHPHM + HPTCHL × TCHPHL + HPTCCT × TCHPCT. Với sinh viên còn trong thời gian học theo thiết kế chương trình đào tạo: HPTCHM HKHE là mức chênh lệch giữa HPTCHM học kỳ hè của khóa tuyển sinh gần nhất và HPTCHM học kỳ chính của từng khóa được quy định trong quy định học phí hiện hành. Với sinh viên đã quá thời gian học theo thiết kế chương trình đào tạo: HPTCHM HKHE thực hiện theo quy định học phí hiện hành."},
+    {"doc": "790", "article": 12, "clause": 1, "by": "QĐ 1393/QĐ-ĐHCNTT, 29/12/2023",
+     "text": "Khoản 1 Điều 12: Lớp học phần được mở nếu số lượng sinh viên đăng ký tối thiểu là 70 sinh viên đối với các môn học đại cương và các môn học cơ sở ngành học chung toàn Trường."},
+    {"doc": "790", "article": 14, "clause": 1, "by": "QĐ 1393/QĐ-ĐHCNTT, 29/12/2023",
+     "text": "Mục b khoản 1 Điều 14: Trong học kỳ hè, tổng số tín chỉ đăng ký không được vượt quá 12 tín chỉ. Sinh viên được đăng ký học mới, học lại và cải thiện điểm nếu có nhu cầu. Trường thực hiện mở các lớp đủ sĩ số theo quy định, không mở lớp sĩ số ít."},
+    {"doc": "790", "article": 23, "clause": 1, "by": "QĐ 1393/QĐ-ĐHCNTT, 29/12/2023",
+     "text": "Khoản 1 Điều 23: Sinh viên đã thi đạt yêu cầu một học phần thuộc trình độ đại học ở một CSĐT khác muốn xin miễn học phần đó thì cần phải làm đơn kèm theo xác nhận (số tiết học, số tín chỉ và bảng điểm) gửi về P.ĐTĐH của Trường trong vòng 1 tháng sau khi bắt đầu học kỳ. Trường có thể yêu cầu sinh viên cung cấp đề cương chi tiết của học phần có xác nhận của nơi sinh viên đã học. Các học phần được công nhận được nhận điểm M."},
+    {"doc": "1139", "article": 8, "clause": 1, "by": "QĐ 1376/QĐ-ĐHCNTT, 28/12/2023",
+     "text": "Khoản 1 Điều 8: Đơn vị quản lý chuyên môn của môn học (Khoa/Bộ môn/Tổ phụ trách môn học) chịu trách nhiệm cử cán bộ ra đề thi và đáp án theo thang điểm 10 kèm các điểm chi tiết. Cán bộ ra đề thi và đơn vị tổ chức thi chịu trách nhiệm về việc bảo mật đề thi và đáp án. Cán bộ được phân công ra đề thi và đáp án chịu trách nhiệm về sự chính xác của đề thi, đáp án và xử lý các khiếu nại của SV sau khi thi (nếu có). Trên đề thi gốc phải có đầy đủ hai chữ ký của: (1) cán bộ ra đề và (2) lãnh đạo khoa/Trưởng bộ môn/Trưởng môn học (phải khác với cán bộ ra đề) ký xác nhận đã kiểm tra nội dung và hình thức của đề thi. Đề thi phải bỏ vào phong bì được dán kín và niêm phong trước khi gửi cho đơn vị tổ chức thi để nhân đề thi."},
+    {"doc": "1139", "article": 12, "clause": 5, "by": "QĐ 1376/QĐ-ĐHCNTT, 28/12/2023",
+     "text": "Khoản 5 Điều 12: Trong giờ làm bài, một CBCT bao quát từ đầu phòng tới cuối phòng, các CBCT còn lại đứng ở vị trí có thể bao quát chung cả phòng cho đến hết giờ thi; CBCT không được đứng gần sinh viên, chỉ được trả lời công khai các câu hỏi của sinh viên trong phạm vi quy định; CBCT không được mang các thiết bị thu phát thông tin vào phòng thi."}
+  ]
+}

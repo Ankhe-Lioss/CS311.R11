@@ -1,0 +1,11 @@
+.venv/
+.ollama/
+.cache/
+__pycache__/
+.pytest_cache/
+docs/papers/
+docs/slides/
+docs/tom_tat/
+data/raw/
+data/processed/index.npz
+results/cache/
