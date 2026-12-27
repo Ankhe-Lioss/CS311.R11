@@ -1,6 +1,6 @@
 """Ghép các phần thành báo cáo HTML rồi in PDF bằng Edge.   python report/build_report.py   (cần: pip install markdown)
 
-{{tên}} trong file .md được thay bằng bảng hoặc hình tính từ results/, xem blocks.py. Số trong lời văn viết tay, kiểm bằng check_numbers().
+{{tên}} trong file .md được thay bằng bảng hoặc hình tính từ results/, xem blocks.py. Số trong lời văn viết tay, phải đối chiếu lại khi chạy lại thí nghiệm.
 """
 import re
 import subprocess

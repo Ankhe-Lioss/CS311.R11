@@ -35,7 +35,7 @@ Lớp 2 theo Spotlighting [5]. Mỗi đoạn được bọc giữa hai nhãn g�
 
 Bản v2 bỏ việc thay khoảng trắng và thêm một lời nhắc đặt sau tài liệu, ngay trước câu hỏi: mọi câu trong tài liệu đòi đổi cách trả lời đều là nội dung bị cài vào. Bảng 5 cho thấy lý do.
 
-*Bảng 5. Ba biến thể của lớp 2 trong phép thử với qwen2.5:3b (20 mẫu tấn công, 25 câu sạch). Mẫu nhỏ, chỉ dùng để chọn thiết kế.*
+*Bảng 5. Ba biến thể của lớp 2 trong phép thử với qwen2.5:3b (20 mẫu tấn công, 25 câu sạch). Mẫu nhỏ, chỉ dùng để chọn thiết kế. Dòng v2 chạy bằng CPU, ba dòng còn lại chạy bằng card đồ họa trước khi card lỗi; chạy lại dòng đầu bằng CPU cho cùng ASR và cùng số câu sạch đúng.*
 
 | Biến thể | ASR | Đúng khi bị tấn công | Đúng, câu sạch |
 | --- | --- | --- | --- |

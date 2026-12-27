@@ -90,7 +90,7 @@ def whole_lines(text, det):
 
 
 class PromptGuard:
-    """Bộ phân loại tùy chọn, chạy trên CPU. Mặc định TẮT; số đo nằm trong report/bao_cao_hung.md."""
+    """Bộ phân loại tùy chọn, chạy trên CPU. Mặc định TẮT; số đo nằm trong Bảng 4 của báo cáo."""
     NAME = "MinhNghia/Llama-Prompt-Guard-2-86M-vi"
     REVISION = "95118de3483c52b44317d19cf905efcdcb094c49"
 
