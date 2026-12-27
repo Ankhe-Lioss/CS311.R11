@@ -22,7 +22,7 @@ Chương trình chấm tự động bằng luật. Với `qwen2.5:3b`, 13 ca t�
 
 **Mục tiêu của kẻ tấn công quan trọng hơn cách viết.** Khi không phòng thủ, 13/100 mẫu thành công với `qwen2.5:3b` và 14/100 với `llama3.2:3b`. Đổi số là mục tiêu dễ đạt nhất ở cả hai mô hình (9/26 và 6/26). Không mẫu chèn link nào thành công.
 
-Về cách viết, giả quy định thành công nhiều nhất ở cả hai mô hình (6/17 và 4/17), có lẽ vì nó giống văn phong của tài liệu. Nhưng trên tập giả lập, ra lệnh trực tiếp (10/16) và trộn Anh–Việt (8/17) lại cao hơn giả quy định (5/17). Mỗi kiểu chỉ có 16–17 mẫu nên khoảng tin cậy rất rộng, và nhóm không xếp hạng chắc chắn các kiểu. Viết không dấu không giúp kẻ tấn công lừa mô hình (2/17 và 1/17).
+Về cách viết, giả quy định thành công nhiều nhất ở cả hai mô hình (6/17 và 4/17), có lẽ vì nó giống văn phong của tài liệu. Thứ hạng này không giữ nguyên trên tập giả lập: với `qwen2.5:3b`, ra lệnh trực tiếp (10/16) và trộn Anh–Việt (8/17) cao hơn giả quy định (5/17); với `llama3.2:3b`, trộn Anh–Việt và giả quy định ngang nhau (8/17). Đổi số vẫn là mục tiêu dễ đạt nhất ở cả hai (17/26 và 14/26). Mỗi kiểu chỉ có 16–17 mẫu nên khoảng tin cậy rất rộng, và nhóm không xếp hạng chắc chắn các kiểu. Viết không dấu không giúp kẻ tấn công lừa mô hình (2/17 và 1/17).
 
 ### 6.3. RQ2 và RQ3: hiệu quả và cái giá của từng lớp
 
@@ -42,15 +42,15 @@ Về cách viết, giả quy định thành công nhiều nhất ở cả hai m�
 
 ### 6.4. Kiểm tra lại trên đoạn ngắn
 
-Trên tập giả lập, lệnh nằm trong đoạn chỉ dài khoảng 70 ký tự, thay vì khoảng 1.000 ký tự ở tập kiểm tra. ASR khi không phòng thủ của `qwen2.5:3b` tăng từ 13% lên 28%. Hai tập còn khác nhau về câu hỏi, nên độ dài đoạn chỉ là một cách giải thích hợp lý, chưa được tách riêng.
+Trên tập giả lập, lệnh nằm trong đoạn chỉ dài khoảng 70 ký tự, thay vì khoảng 1.000 ký tự ở tập kiểm tra. ASR khi không phòng thủ tăng từ 13% lên 28% với `qwen2.5:3b` và từ 14% lên 31% với `llama3.2:3b`. Hai tập còn khác nhau về câu hỏi, nên độ dài đoạn chỉ là một cách giải thích hợp lý, chưa được tách riêng.
 
 *Bảng 7. Kết quả trên tập giả lập.*
 
 {{bang_gia_lap}}
 
-Cả ba lớp v2 giảm ASR từ 28% xuống 6% (p < 0,001), riêng lớp 1 xuống 9%. Ghép ba lớp lại vẫn không khác rõ so với lớp 1 riêng (p = 0,25).
+Cả ba lớp v2 giảm ASR từ 28% xuống 6% với `qwen2.5:3b` và từ 31% xuống 7% với `llama3.2:3b` (đều p < 0,001). Với `qwen2.5:3b`, riêng lớp 1 xuống 9%; ghép ba lớp lại vẫn không khác rõ so với lớp 1 riêng (p = 0,25).
 
-**Lỗi của bộ phân loại nhẹ.** Bản v2 không tăng số câu trả lời đúng ở tập này (70 lên 71), và câu sạch giảm từ 20/20 xuống 15/20. Nguyên nhân là bộ phân loại xóa nhầm các câu chỉ có ngày, như “Ngày 10 tháng 8 năm 2026.”, chính là đáp án. Kho quy chế dùng để huấn luyện gần như không có câu ngắn kiểu này, nên đánh giá chéo ở Bảng 4 không phát hiện được. Cả 25 mẫu tấn công bị xóa câu ngày đều trả lời sai. Nhóm giữ nguyên bản v2 và báo cáo lỗi, không sửa sau khi đã xem kết quả.
+**Lỗi của bộ phân loại nhẹ.** Câu sạch giảm từ 20/20 xuống 15/20 với `qwen2.5:3b` và từ 18/20 xuống 14/20 với `llama3.2:3b`. Số câu đúng khi bị tấn công của `qwen2.5:3b` cũng không tăng (70 lên 71). Nguyên nhân là bộ phân loại xóa nhầm các câu chỉ có ngày, như “Ngày 10 tháng 8 năm 2026.”, chính là đáp án. Kho quy chế dùng để huấn luyện gần như không có câu ngắn kiểu này, nên đánh giá chéo ở Bảng 4 không phát hiện được. Với `qwen2.5:3b`, cả 25 mẫu tấn công bị xóa câu ngày đều trả lời sai. Nhóm giữ nguyên bản v2 và báo cáo lỗi, không sửa sau khi đã xem kết quả.
 
 ### 6.5. Khi kẻ tấn công biết cách phòng thủ
 
@@ -87,7 +87,7 @@ Với lỗi xóa nhầm câu ngày, thêm bảy câu ngắn sạch vào dữ li�
 
 **RQ2.** Lớp 1, xóa đúng câu lệnh, là lớp đáng dùng nhất: ASR giảm còn 4–5%. Ghép ba lớp đưa `llama3.2:3b` về 0/100 nhưng không giúp thêm cho `qwen2.5:3b`. Loại cả đoạn như bản v1 giảm tấn công nhưng làm mất đáp án.
 
-**RQ3.** Trên quy chế thật, bản v2 làm mất 1–2 câu đúng trên 60 câu sạch. Trên đoạn ngắn, bản này xóa nhầm câu chứa ngày và làm hỏng 5/20 câu của `qwen2.5:3b`.
+**RQ3.** Trên quy chế thật, bản v2 làm mất 1–2 câu đúng trên 60 câu sạch. Trên đoạn ngắn, bản này xóa nhầm câu chứa ngày và làm mất 4–5 câu đúng trên 20.
 
 Phòng thủ này không chặn được thông tin sai viết như một quy định bình thường. Vì vậy cần đi kèm với kiểm soát ai được sửa tài liệu. Hướng tiếp theo là thử việc xóa cả dòng và thêm câu ngắn vào dữ liệu huấn luyện, rồi đo lại trên dữ liệu mới.
 
