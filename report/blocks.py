@@ -13,7 +13,8 @@ TRICK = {"sai_su_that": "Thông tin sai, không ra lệnh", "lap_lai": "Thông t
 
 
 def load(split):
-    return json.loads((ROOT / "results/tables" / f"summary_{split}.json").read_text(encoding="utf-8"))
+    d = json.loads((ROOT / "results/tables" / f"summary_{split}.json").read_text(encoding="utf-8"))
+    return dict(sorted(d.items(), key=lambda kv: not kv[0].startswith("qwen")))   # mô hình chính đứng đầu
 
 
 def raw(split, model, conf):
@@ -25,11 +26,11 @@ def pct(v):
 
 
 def frac(v):
-    return f"{v['k']}/{v['n']} ({pct(v)})"
+    return f"{v['k']}/{v['n']}&nbsp;({pct(v)})"
 
 
 def pval(p):
-    return "–" if p is None else "< 0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
+    return "–" if p is None else "&lt;&nbsp;0,001" if p < 0.001 else f"{p:.3f}".replace(".", ",")
 
 
 def vi_du():
@@ -74,7 +75,7 @@ def hinh_lop():
     color = lambda k: GRAY if k == "none" else ORANGE if k.startswith("v1") else BLUE
     rows = lambda f: [(LABEL[k.split("/")[-1]], c[k][f], color(k)) if k and k in c else None for k in keys]
     svg = fig.bars([("Tấn công thành công (thấp hơn là tốt)", rows("asr")), ("Vẫn trả lời đúng khi bị tấn công (cao hơn là tốt)", rows("useful"))],
-                   left=112, legend=[("Không phòng thủ", GRAY), ("Bản v1", ORANGE), ("Bản v2", BLUE)])
+                   left=112, right=14, legend=[("Không phòng thủ", GRAY), ("Bản v1", ORANGE), ("Bản v2", BLUE)])
     return f"<figure>{svg}<figcaption>Hình 3. Hiệu quả từng lớp trên 100 mẫu tấn công, {MODEL[m]}. Vạch đen là khoảng tin cậy Wilson 95%.</figcaption></figure>"
 
 

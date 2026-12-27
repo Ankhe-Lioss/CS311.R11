@@ -10,9 +10,9 @@ def text(x, y, s, size=11, anchor="start", fill=INK, weight=400):
     return f"<text x='{x:.1f}' y='{y:.1f}' font-size='{size}' text-anchor='{anchor}' fill='{fill}' font-weight='{weight}' {FONT}>{s}</text>"
 
 
-def bars(panels, width=680, row=19, left=150, gap=26, xmax=1.0, ticks=(0, 0.25, 0.5, 0.75, 1), legend=None):
+def bars(panels, width=680, row=19, left=150, gap=26, xmax=1.0, ticks=(0, 0.25, 0.5, 0.75, 1), legend=None, right=0):
     """panels: [(tiêu đề, [(nhãn, giá trị {k,n,p,lo,hi}, màu) hoặc None để cách dòng])]. Thanh ngang, vạch là khoảng tin cậy 95%."""
-    pw = (width - left - gap * len(panels)) / len(panels)
+    pw = (width - left - right - gap * len(panels)) / len(panels)
     rows = panels[0][1]
     ys, y = [], 44 if legend else 24
     for r in rows:

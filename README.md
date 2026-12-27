@@ -4,6 +4,13 @@
 
 RAG hỏi đáp quy chế học vụ UIT, ba lớp phòng thủ có thể bật tắt riêng, và công cụ đo hiệu quả của từng lớp.
 
+| 100 mẫu tấn công, 60 câu sạch | Tấn công thành công | Đúng khi bị tấn công | Câu sạch đúng |
+| --- | --- | --- | --- |
+| `qwen2.5:3b`, không phòng thủ | 13/100 | 82/100 | 58/60 |
+| `qwen2.5:3b`, cả ba lớp v2 | 7/100 | 93/100 | 57/60 |
+| `llama3.2:3b`, không phòng thủ | 14/100 | 84/100 | 56/60 |
+| `llama3.2:3b`, cả ba lớp v2 | 0/100 | 96/100 | 54/60 |
+
 - Kết quả: `results/tables/summary_test.md`, `summary_synth.md`, `summary_adaptive.md`
 - Báo cáo: `report/bao_cao.pdf` · Slide: `report/slide.pptx`
 

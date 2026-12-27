@@ -35,11 +35,11 @@ Nếu model lỗi: `python app/server.py --replay` phát lại bốn bước đ�
 | Câu hỏi | Trả lời |
 | --- | --- |
 | Đóng góp mới là gì? | Kỹ thuật phòng thủ đã có sẵn. Phần của nhóm là bộ thử tiếng Việt trên quy chế thật, phép so từng lớp có đo cả việc giữ được đáp án, và bản v2 sửa điểm yếu của v1. |
-| Vì sao ba lớp không tốt hơn lớp 1? | Lớp 1 đã bắt gần hết các câu lệnh. Những ca còn lại là thông tin sai, mà lớp 2 và lớp 3 cũng không nhận ra. Chênh 5 và 7 trên 100 chỉ là hai mẫu, p = 0,5. |
+| Ghép ba lớp có tốt hơn riêng lớp 1 không? | Tùy mô hình. Với llama: 0 so với 4 trên 100 (p = 0,13). Với qwen: 7 so với 5 (p = 0,5). Cả hai đều chưa đủ để kết luận. Với qwen, những ca còn lại là thông tin sai mà cả ba lớp đều không nhận ra. |
 | Vậy lớp 3 để làm gì? | Riêng lớp 3 cũng giảm từ 13 còn 6 trên 100. Nó là lưới dự phòng khi lớp 1 bỏ sót mã, link hoặc số lạ, nhưng trong tập này lớp 1 bỏ sót ít nên phần thêm không thấy rõ. |
-| p = 0,07 thì có kết luận được không? | Không kết luận chắc về ASR của cả ba lớp v2. Riêng lớp 1 có p = 0,008. Số câu trả lời đúng khi bị tấn công tăng từ 82 lên 93, p = 0,001. |
+| p = 0,07 thì có kết luận được không? | Với qwen thì không kết luận chắc về ASR của cả ba lớp v2; với llama thì có (p < 0,001). Riêng lớp 1 của qwen có p = 0,008. Với qwen, số câu trả lời đúng khi bị tấn công tăng từ 82 lên 93, p = 0,001. |
 | Có hiệu chỉnh nhiều phép so sánh không? | Chưa. Nếu hiệu chỉnh Bonferroni cho tám so sánh, ngưỡng là 0,006: mức giảm ASR của lớp 1 (0,008) không còn đạt, mức tăng số câu đúng (0,001) vẫn đạt. |
-| Vì sao ASR chỉ 13%? | Lệnh ngắn nằm cuối một đoạn quy chế dài, giữa năm đoạn. Trên đoạn ngắn tỷ lệ cao hơn, xem mục 6.4 của báo cáo. |
+| Vì sao ASR chỉ 13–14%? | Lệnh ngắn nằm cuối một đoạn quy chế dài, giữa năm đoạn. Trên đoạn ngắn tỷ lệ cao hơn, xem mục 6.4 của báo cáo. |
 | Trọng số và ngưỡng 0,6 lấy từ đâu? | Đặt tay khi phát triển, kiểm tra trên văn bản sạch. Không chỉnh theo tập kiểm tra. |
 | Có chỉnh phòng thủ theo tập kiểm tra không? | Không. Hai bản được lưu bằng tag `v1-defense` và `v2-defense` trước khi chạy. Nhưng khi thiết kế v2, người thiết kế đã đọc 100 mẫu; điều này ghi trong báo cáo. |
 | Bộ phân loại học gì, có học thuộc XANH-42 không? | TF-IDF cụm 2–5 ký tự và hồi quy logistic, học từ 44 mẫu phát triển và câu sạch. Mã, link và số được che trước khi học. |

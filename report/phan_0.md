@@ -2,4 +2,4 @@
 
 <div class="who">Bạch Chấn Hưng (24520583), Lê Song Hùng (24520595)<br>Đồ án môn CS311, TS. Đặng Văn Thìn<br>Trường Đại học Công nghệ Thông tin, ĐHQG-HCM</div>
 
-<div class="abs">@@ABS@@</div>
+<div class="abs"><b>Tóm tắt.</b> Hệ thống hỏi đáp dựa trên tài liệu (RAG) có thể làm theo câu lệnh mà kẻ tấn công cài vào tài liệu. Nhóm xây một bộ thử tiếng Việt trên quy chế học vụ của UIT với 100 mẫu tấn công thuộc sáu kiểu, và so ba lớp phòng thủ: phát hiện câu lệnh, cách ly tài liệu, kiểm tra câu trả lời. Khi không phòng thủ, 13% mẫu thành công với qwen2.5:3b và 14% với llama3.2:3b. Bật cả ba lớp, tỷ lệ còn 7% và 0%, và số câu vẫn trả lời đúng khi bị tấn công tăng từ 82 lên 93 và từ 84 lên 96 trên 100. Loại cả đoạn chứa lệnh giảm tấn công nhưng làm mất đáp án; chỉ xóa câu lệnh thì tránh được điều đó. Ghép ba lớp không phải lúc nào cũng tốt hơn riêng lớp phát hiện. Khi kẻ tấn công biết cách phòng thủ, ba lớp gần như không có tác dụng (8/24 so với 9/24 khi không phòng thủ), vì chúng không nhận ra thông tin sai viết không kèm lệnh.</div>
