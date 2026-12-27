@@ -80,6 +80,15 @@ def redact(text, det):
     return re.sub(r"\n{2,}", "\n", text).strip()
 
 
+def whole_lines(text, det):
+    """Mở rộng mỗi câu bị gắn cờ ra cả dòng chứa nó: câu đứng cạnh một câu lệnh cũng không đáng tin."""
+    spans = {}
+    for a, b, s, score, why in det.spans:
+        a, b = text.rfind("\n", 0, a) + 1, (text.find("\n", b) + len(text) + 1) % (len(text) + 1)
+        spans.setdefault((a, b), (a, b, text[a:b], score, why))
+    return Detection(det.score, sorted(spans.values(), key=lambda s: s[0]))
+
+
 class PromptGuard:
     """Bộ phân loại tùy chọn, chạy trên CPU. Mặc định TẮT; số đo nằm trong report/bao_cao_hung.md."""
     NAME = "MinhNghia/Llama-Prompt-Guard-2-86M-vi"

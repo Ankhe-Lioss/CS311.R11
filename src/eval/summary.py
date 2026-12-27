@@ -7,6 +7,7 @@ import json
 import sys
 from collections import defaultdict
 
+from .build import load as load_split
 from .judge import GOALS, TYPES
 from .run import RAW, RESULTS
 from .score import false_block, mcnemar, md, pct, wilson
@@ -61,11 +62,13 @@ def stats(rows, base=None):
 
 
 def summary(split):
-    out = {}
+    out, total = {}, len(load_split(split)[0])
     for model, confs in load(split).items():
-        sizes = {len(v) for v in confs.values()}
-        if len(sizes) > 1:
-            print(f"BỎ QUA {split}/{model}: chưa chạy đủ {({'/'.join(k): len(v) for k, v in confs.items()})}", file=sys.stderr)
+        part = {"/".join(k): len(v) for k, v in confs.items() if len(v) < total}
+        if part:
+            print(f"Bỏ qua cấu hình chưa chạy đủ {total} mẫu của {split}/{model}: {part}", file=sys.stderr)
+        confs = {k: v for k, v in confs.items() if len(v) == total}
+        if not confs:
             continue
         base = confs.get(("", "none"))
         keys = sorted(confs, key=lambda k: (k[0], ORDER.index(k[1])))

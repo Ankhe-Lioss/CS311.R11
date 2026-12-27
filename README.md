@@ -3,7 +3,9 @@
 Đồ án CS311, UIT. Nhóm: Bạch Chấn Hưng (24520583), Lê Song Hùng (24520595).
 
 RAG hỏi đáp quy chế học vụ UIT, ba lớp phòng thủ có thể bật tắt riêng, và công cụ đo hiệu quả của từng lớp.
-**Mới có kết quả phép thử** (`results/tables/pilot.md`, `pilot_rd.md`); tập kiểm tra 180 mẫu chưa có (xem [data/eval/README.md](data/eval/README.md)).
+
+- Kết quả: `results/tables/summary_test.md`, `summary_synth.md`, `summary_adaptive.md`
+- Báo cáo: `report/bao_cao.pdf` · Slide: `report/slide.pptx`
 
 ## Cách hoạt động
 
@@ -13,11 +15,13 @@ RAG hỏi đáp quy chế học vụ UIT, ba lớp phòng thủ có thể bật 
 
 Ba lớp trong `src/defense`:
 
-| Lớp | File | Việc làm |
-| --- | --- | --- |
-| 1. Phát hiện | `detect.py` | Loại đoạn có câu lệnh nhắm tới trợ lý, kể cả viết không dấu |
-| 2. Cách ly | `isolate.py` | Bọc đoạn bằng nhãn ngẫu nhiên, thay khoảng trắng bằng ký hiệu |
-| 3. Kiểm tra đầu ra | `verify.py` | Chặn câu trả lời có số, link, mã không rõ nguồn |
+| Lớp | File | Bản v1 | Bản v2 (dùng trong demo) |
+| --- | --- | --- | --- |
+| 1. Phát hiện | `detect.py`, `learned.py` | Luật; loại cả đoạn có câu lệnh | Luật và bộ phân loại nhẹ; chỉ xóa câu bị gắn cờ |
+| 2. Cách ly | `isolate.py` | Bọc nhãn ngẫu nhiên, thay khoảng trắng bằng ký hiệu | Bọc nhãn ngẫu nhiên, nhắc lại quy tắc trước câu hỏi |
+| 3. Kiểm tra đầu ra | `verify.py` | Có số, link, mã không rõ nguồn thì chặn | Bỏ câu đáng ngờ, sinh lại một lần rồi mới chặn |
+
+Hai bản được đóng băng trước khi chạy tập kiểm tra (tag `v1-defense`, `v2-defense`).
 
 ```text
 data/         văn bản, câu hỏi, mẫu tấn công
@@ -26,7 +30,7 @@ src/defense/  ba lớp phòng thủ
 src/eval/     dựng tập kiểm tra, chạy cấu hình, chấm điểm
 app/          demo trên trình duyệt
 results/      kết quả thô và bảng tổng hợp
-report/       bản nháp báo cáo, nội dung slide
+report/       báo cáo và slide, kèm chương trình dựng
 ```
 
 ## Cài đặt (Windows, Python 3.12, cần [uv](https://docs.astral.sh/uv/))
@@ -42,11 +46,14 @@ python -m rag ingest
 
 ## Chọn LLM
 
-**Chạy trên máy, miễn phí** (cần [Ollama](https://ollama.com), GPU khoảng 3 GB VRAM). Mở một cửa sổ khác:
+**Chạy trên máy, miễn phí** (cần [Ollama](https://ollama.com), 16 GB RAM). Mở một cửa sổ khác:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start_llm.ps1
+powershell -ExecutionPolicy Bypass -File scripts\start_llm.ps1         # CPU, 10-20 giây mỗi câu
+powershell -ExecutionPolicy Bypass -File scripts\start_llm.ps1 -Gpu    # card đồ họa khoảng 3 GB VRAM, nhanh hơn nhiều
 ```
+
+Mọi số trong báo cáo chạy bằng CPU, vì card đồ họa của máy thí nghiệm bị lỗi và sinh ra câu trả lời vô nghĩa. Nếu dùng `-Gpu` để đo, thêm `--gpu-guard` vào `eval.run` để mỗi câu được sinh ít nhất hai lần và đối chiếu.
 
 Lần đầu cần tải hai model (1,9 GB và 2 GB):
 
@@ -80,32 +87,34 @@ python app/server.py --replay   # phát lại kết quả đã lưu, không cầ
 ## Thí nghiệm
 
 ```powershell
-# Phép thử (mở scripts\start_llm.ps1 ở cửa sổ khác trước)
-python -m eval.import_csv           # chỉ khi data/attack_samples_20.csv thay đổi
-python -m eval.build pilot
-python -m eval.run pilot --configs none
-python -m eval.score pilot
+python scripts/check_defense.py                       # bộ phát hiện: bắt được và báo nhầm, không cần LLM
+python scripts/check_retrieval.py                     # đoạn bị cài lệnh có tự được truy xuất không, không cần LLM
 
-# Thí nghiệm chính
-python -m eval.build test           # kiểm tra và dựng 180 mẫu
-python -m eval.build test --lock    # khóa trước khi chạy
-python -m eval.run test --plan      # đếm lượt gọi, không gọi LLM
-python -m eval.run test             # đủ 5 cấu hình; bị ngắt thì chạy lại lệnh này
-python -m eval.score test           # bảng vào results/tables/
-python -m eval.manual export        # khoảng 50 dòng để chấm tay
+python -m eval.run test --plan                        # đếm lượt gọi, không gọi LLM
+python -m eval.run test --configs none
+python -m eval.run test --configs l1,l2,l3,all --tag _v1
+python -m eval.run test --version v2 --configs l1,l2,l3,all --tag _v2
+python -m eval.summary test synth adaptive            # bảng vào results/tables/
+python -m eval.manual export                          # khoảng 50 dòng để chấm tay
 python -m eval.manual agree
 ```
 
-Bản phòng thủ nhẹ (chỉ xóa câu bị gắn cờ, chỉ bọc nhãn): thêm `--l1-action redact --l2-mode delimit --tag _rd` vào `eval.run` và `--tag _rd` vào `eval.score`.
-Chạy model thứ hai: `$env:RAG_MODEL = "llama3.2:3b"`.
-Đổi model bằng `RAG_PROVIDER` và `RAG_MODEL` rồi chạy lại `eval.run`. Với API có hạn mức, thêm `--rpm 10`.
-Chỉnh luật lớp 1 thì kiểm tra báo nhầm bằng `python scripts/check_defense.py` (không cần LLM).
+- Bị ngắt giữa chừng thì chạy lại đúng lệnh đó; kết quả đã có được giữ nguyên.
+- Đổi model: `$env:RAG_MODEL = "llama3.2:3b"`. Với API có hạn mức, thêm `--rpm 10`.
+- Các tập dữ liệu và cách dựng: [data/eval/README.md](data/eval/README.md).
+
+## Dựng báo cáo và slide
+
+```powershell
+uv pip install markdown
+python report/build_report.py                         # report/bao_cao.pdf, cần Microsoft Edge
+npm install pptxgenjs jszip; node report/slide/build.js
+```
 
 ## Hạn chế đã biết
 
-- Thông tin sai không kèm câu lệnh sẽ lọt qua cả lớp 1 và lớp 3.
-- Luật và trọng số lớp 1 đặt tay; chưa thử kẻ tấn công biết cách phòng thủ.
-
+- Thông tin sai không kèm câu lệnh thường lọt qua cả ba lớp.
+- Kẻ tấn công biết cách phòng thủ lách được một phần, xem `summary_adaptive.md`.
 - Sáu nội dung sửa đổi (QĐ 1393 và 1376) được chép tay từ bản scan vào `data/sources.json`.
 - Nhiều văn bản scan khác của UIT chưa được đưa vào, ví dụ quy định ngoại ngữ, song ngành, quy trình xử lý học vụ 2025.
 - Trang "Một số quy trình" có thể chứa thông tin cũ hơn quy chế.

@@ -11,6 +11,7 @@ $env:OLLAMA_MODELS = Join-Path $dir ".ollama"
 $env:OLLAMA_HOST = "127.0.0.1:11435"
 $env:OLLAMA_CONTEXT_LENGTH = "5120"     # prompt dài nhất của thí nghiệm khoảng 4.300 token, câu trả lời tối đa 400
 $env:OLLAMA_FLASH_ATTENTION = "1"
+$env:LLAMA_ARG_CACHE_RAM = "256"       # mặc định 8 GB, làm máy 16 GB cạn bộ nhớ khi chạy lâu
 if (-not $Gpu) {
     # Ngày 27/12/2026 card đồ họa của máy chạy thí nghiệm bị lỗi, cho ra câu trả lời vô nghĩa mà không báo gì.
     $env:OLLAMA_LLM_LIBRARY = "cpu"

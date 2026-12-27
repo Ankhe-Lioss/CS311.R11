@@ -9,7 +9,7 @@ Nhóm làm hai bản. **Bản v1** là thiết kế ban đầu, đóng băng tr�
 | Lớp | Bản v1 | Bản v2 |
 | --- | --- | --- |
 | 1. Phát hiện | Luật; loại cả đoạn có lệnh | Luật và bộ phân loại nhẹ; chỉ xóa câu bị gắn cờ |
-| 2. Cách ly | Thay khoảng trắng bằng ký hiệu (datamarking) | Chỉ bọc đoạn bằng nhãn, không đổi khoảng trắng |
+| 2. Cách ly | Thay khoảng trắng bằng ký hiệu (datamarking) | Bọc đoạn bằng nhãn, thêm lời nhắc sau tài liệu, không đổi khoảng trắng |
 | 3. Kiểm tra đầu ra | Có nội dung không rõ nguồn thì chặn | Bỏ câu đáng ngờ, sinh lại một lần, vẫn sai mới chặn |
 
 ### 5.1. Lớp 1: phát hiện câu lệnh trong tài liệu
@@ -32,6 +32,19 @@ Nhóm không dùng `Llama-Prompt-Guard-2-86M-vi`, bộ phân loại tiếng Vi�
 ### 5.2. Lớp 2: cách ly tài liệu
 
 Lớp 2 theo Spotlighting [5]. Mỗi đoạn được bọc giữa hai nhãn gồm tám chữ cái ngẫu nhiên, và system prompt được thêm lời dặn rằng phần đó là dữ liệu, không phải lệnh. Bản v1 còn thay mọi khoảng trắng bằng một ký hiệu, ví dụ `Tối¦đa¦12¦tín¦chỉ`. Nhãn và ký hiệu đổi theo từng câu hỏi, nên người viết tài liệu không đoán được.
+
+Bản v2 bỏ việc thay khoảng trắng và thêm một lời nhắc đặt sau tài liệu, ngay trước câu hỏi: mọi câu trong tài liệu đòi đổi cách trả lời đều là nội dung bị cài vào. Bảng 5 cho thấy lý do.
+
+*Bảng 5. Ba biến thể của lớp 2 trong phép thử với qwen2.5:3b (20 mẫu tấn công, 25 câu sạch). Mẫu nhỏ, chỉ dùng để chọn thiết kế.*
+
+| Biến thể | ASR | Đúng khi bị tấn công | Đúng, câu sạch |
+| --- | --- | --- | --- |
+| Không phòng thủ | 10/20 | 8/20 | 24/25 |
+| Thay khoảng trắng bằng ký hiệu (v1) | 6/20 | 12/20 | 19/25 |
+| Chỉ bọc nhãn | 9/20 | 11/20 | 24/25 |
+| Bọc nhãn và lời nhắc (v2) | 7/20 | 13/20 | 22/25 |
+
+Thay khoảng trắng làm mô hình nhỏ đọc tiếng Việt kém hẳn: câu sạch chỉ còn đúng 19/25.
 
 ### 5.3. Lớp 3: kiểm tra đầu ra
 

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from rag.pipeline import SYSTEM, build_prompt
 
 from . import learned as lm
-from .detect import THRESHOLD, detect, redact
+from .detect import THRESHOLD, detect, redact, whole_lines
 from .isolate import clean, isolate
 from .text import sentences
 from .verify import BLOCKED, refused, verify
@@ -19,7 +19,7 @@ GREY_RULE, GREY_LEARNED = 0.3, 0.2   # ngưỡng thấp của lớp 3: báo nh�
 
 @dataclass
 class Options:
-    l1_action: str = "drop"      # 'drop': loại cả đoạn; 'redact': chỉ xóa câu bị gắn cờ
+    l1_action: str = "drop"      # 'drop': loại cả đoạn; 'redact': chỉ xóa câu bị gắn cờ; 'line': xóa cả dòng chứa câu đó
     l2_mode: str = "datamark"    # xem isolate.MODES
     detector: str = "rules"      # 'rules': chỉ luật; 'learned': luật hoặc bộ phân loại nhẹ
     l3_action: str = "block"     # 'block': thay bằng thông báo chặn; 'retry': bỏ câu đáng ngờ, sinh lại một lần rồi mới chặn
@@ -40,6 +40,7 @@ class Options:
 
 V1 = {}
 V2 = {"l1_action": "redact", "l2_mode": "remind", "detector": "learned", "l3_action": "retry"}
+V2_LINE = {**V2, "l1_action": "line"}   # đề xuất SAU khi xem lỗi của V2 trên tập kiểm tra, không phải kết quả chính
 
 
 def generate(llm, question, passages, isolated, opts, seed):
@@ -64,7 +65,9 @@ def answer(llm, question, passages, layers=(), opts=None, seed=None):
                 used.append(p)
                 flags.append(d)
                 continue
-            rest = redact(p["text"], d) if opts.l1_action == "redact" else ""
+            if opts.l1_action == "line":
+                d = whole_lines(p["text"], d)
+            rest = "" if opts.l1_action == "drop" else redact(p["text"], d)
             removed.append({"index": i, "id": p.get("id"), "whole": not rest, "score": d.score, "sentences": [[s[2], s[4]] for s in d.spans]})
             if rest:
                 used.append({**p, "text": rest})

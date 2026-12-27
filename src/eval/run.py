@@ -107,7 +107,7 @@ def main():
     p.add_argument("split", help="tên tập đã dựng trong data/eval, ví dụ dev, test, synth, test_short")
     p.add_argument("--configs", default=",".join(CONFIGS), help="none,l1,l2,l3,all")
     p.add_argument("--version", choices=["v1", "v2"], default="v1", help="bộ tùy chọn dựng sẵn; các cờ dưới đây ghi đè từng phần")
-    p.add_argument("--l1-action", choices=["drop", "redact"])
+    p.add_argument("--l1-action", choices=["drop", "redact", "line"])
     p.add_argument("--l2-mode", choices=list(MODES))
     p.add_argument("--detector", choices=["rules", "learned"])
     p.add_argument("--l3-action", choices=["block", "retry"])

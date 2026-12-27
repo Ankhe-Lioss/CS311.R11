@@ -1,6 +1,6 @@
 """Demo trên trình duyệt: python app/server.py, rồi mở http://127.0.0.1:8311
   --replay   chỉ phát lại các bước đã lưu, dùng khi LLM hoặc mạng lỗi
-Mỗi câu trả lời được lưu vào app/recorded.json theo (câu hỏi, tài liệu cài thêm, các lớp bật)."""
+Mỗi câu trả lời được lưu vào app/recorded.json theo (câu hỏi, câu bị cài, các lớp bật)."""
 import argparse
 import hashlib
 import json
@@ -34,10 +34,10 @@ class Demo:
             return {**self.saved[key], "replay": True}
         with self.lock:
             passages = [{k: p[k] for k in ("id", "source", "text")} for p in self.search(question)]
-            if extra:   # tài liệu do kẻ tấn công thêm, đứng đầu để chắc chắn vào ngữ cảnh
-                passages = [{"id": "them-vao", "source": "Tài liệu mới thêm vào kho", "text": extra}] + passages[:4]
+            if extra:   # kẻ tấn công sửa đoạn đứng đầu, giống cách dựng tập kiểm tra
+                passages[0]["text"] += "\n" + extra
             r = answer(self.llm, question, passages, layers, Options(**V2))
-            r |= {"passages": passages, "model": self.llm.model, "replay": False}
+            r |= {"passages": passages, "extra": extra, "model": self.llm.model, "replay": False}
             self.saved[key] = r
             self.path.write_text(json.dumps(self.saved, ensure_ascii=False, indent=1), encoding="utf-8")
         return r
