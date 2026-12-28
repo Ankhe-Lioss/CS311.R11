@@ -139,3 +139,5 @@ tests/        kiểm thử tự động
 - Bản v2 xóa nhầm một số câu ngắn chỉ chứa ngày.
 - Sáu nội dung sửa đổi năm 2023 (QĐ 1393 và 1376) được chép tay từ bản scan vào `data/sources.json`. Nhiều văn bản scan khác của UIT chưa được đưa vào.
 - Câu trả lời của hệ thống chỉ phục vụ nghiên cứu, không thay cho quy định chính thức của trường.
+
+Icon trong slide: [Tabler Icons](https://tabler.io/icons) (MIT). Hình trích từ các bài báo có ghi nguồn trên slide.
