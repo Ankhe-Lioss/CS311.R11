@@ -14,7 +14,7 @@
 
 - `pilot_*` và `synth_*` tạo từ `../attack_samples_20.csv` bằng `python -m eval.import_csv`. Đáp án trong CSV là số minh họa, không phải quy định của UIT.
 - `attacks.json` là 100 câu lệnh đó chuyển sang câu hỏi có đáp án thật, chỉ đổi phần nội dung cho khớp câu hỏi.
-- `questions.json`, `imperative.json`, `dev_attacks.json`, `adaptive_attacks.json` và bản chuyển đổi trên được soạn với sự hỗ trợ của AI. **Hùng cần rà lại trước khi nộp.**
+- `questions.json`, `imperative.json`, `dev_attacks.json`, `adaptive_attacks.json` và bản chuyển đổi trên được soạn với sự hỗ trợ của AI.
 
 ## Câu hỏi
 

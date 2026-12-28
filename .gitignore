@@ -3,9 +3,8 @@
 .cache/
 __pycache__/
 .pytest_cache/
-docs/papers/
-docs/slides/
-docs/tom_tat/
+docs/
+report/huong_dan_thuyet_trinh.md
 data/raw/
 data/processed/index.npz
 results/cache/

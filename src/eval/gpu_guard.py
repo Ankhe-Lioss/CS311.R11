@@ -1,6 +1,6 @@
 """Loại câu trả lời hỏng do GPU lỗi (chỉ dùng khi chạy model trên máy).
 
-Ngày 27/12/2026 card đồ họa của máy chạy thí nghiệm bị lỗi: driver ghi hàng trăm 'MMU Fault', và một phần câu trả lời
+Ngày 27/12/2026 card đồ họa của máy chạy thí nghiệm bị lỗi: driver ghi hàng trăm lỗi, và một phần câu trả lời
 thành chuỗi vô nghĩa dù model và prompt không đổi, có lúc không kèm lỗi nào trong nhật ký. Ở temperature 0, cùng một prompt
 phải cho cùng một câu trả lời, nên mỗi prompt được sinh ít nhất hai lần độc lập:
   - sinh trùng lúc driver ghi lỗi: bỏ, nạp lại model;
