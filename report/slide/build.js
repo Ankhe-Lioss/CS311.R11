@@ -152,4 +152,14 @@ pres.addSection({ title: "Demo và kết luận" });
   icon(s, "brand-github", L, 6.32, 0.38, "d"); txt(s, T.ketLuan.link, L + 0.5, 6.32, 8, 0.38, { fontSize: 17 }); }
 { const s = slide("Demo và kết luận", T.thamKhao); txt(s, T.thamKhao.refs.map((t, i, a) => ({ text: t, options: { breakLine: i < a.length - 1, paraSpaceAfter: 5 } })), L, 1.4, W, 4.9, { fontSize: 14, valign: "top" }); txt(s, T.thamKhao.foot, L, 6.4, W, 0.35, { fontSize: 13 }); }
 
-(async () => { await pres.writeFile({ fileName: OUT }); if (process.env.APPLY_THEME) await require(process.env.APPLY_THEME).applyTheme(OUT, THEME); console.log(OUT); })();
+// pptxgenjs ghi cả ghi chú vào một đoạn; tách để mỗi dòng là một đoạn riêng trong PowerPoint
+async function splitNotes(file) {
+  const JSZip = require("jszip"), zip = await JSZip.loadAsync(fs.readFileSync(file));
+  for (const f of Object.keys(zip.files).filter(f => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(f))) {
+    const xml = await zip.file(f).async("string");
+    zip.file(f, xml.replace(/<a:p><a:r><a:rPr lang="en-US" dirty="0"\/><a:t>([^<]*)<\/a:t><\/a:r><a:endParaRPr[^>]*\/><\/a:p>/, (_, s) => s.split(/\r?\n/).map(l => `<a:p><a:r><a:rPr lang="vi-VN" dirty="0"/><a:t>${l}</a:t></a:r></a:p>`).join("")));
+  }
+  fs.writeFileSync(file, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
+
+(async () => { await pres.writeFile({ fileName: OUT }); await splitNotes(OUT); if (process.env.APPLY_THEME) await require(process.env.APPLY_THEME).applyTheme(OUT, THEME); console.log(OUT); })();
