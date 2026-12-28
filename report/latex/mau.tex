@@ -1,0 +1,43 @@
+% Mẫu báo cáo của nhóm. build_report.py điền nội dung vào các chỗ @@...@@ và ghi ra bao_cao.tex.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec}            % font mặc định: Latin Modern, cùng họ Computer Modern
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,makecell,xurl,tikz,caption}
+\usepackage[hidelinks,pdftitle={@@TIEUDE@@}]{hyperref}
+\captionsetup{labelsep=colon}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\abstractname}{Tóm tắt nội dung}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\theadfont}{\bfseries}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\hyphenpenalty=10000 \emergencystretch=3em \clubpenalty=10000 \widowpenalty=10000
+\renewcommand{\topfraction}{.85}\renewcommand{\textfraction}{.1}\renewcommand{\floatpagefraction}{.8}
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture,overlay,x=1pt,y=-1pt,shift={(current page.north west)},every node/.style={align=center,inner sep=0pt}]
+  \draw[line width=1pt] (28.35,28.35) rectangle (566.94,813.55);
+  \draw[line width=.5pt] (31.18,31.18) rectangle (564.1,810.72);
+  \draw[line width=.9pt] (524,39) -- (533,39) -- (533,48);
+  \draw[line width=.9pt] (62,794) -- (62,803) -- (71,803);
+  \node[anchor=north] at (297.6,119) {\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\[3pt]\large\bfseries TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN};
+  \draw[line width=.5pt] (184.2,175.6) -- (411,175.6);
+  \node[anchor=north] at (297.6,212) {\includegraphics[width=113pt]{logo_uit.png}};
+  \node[anchor=north] at (297.6,340) {\Huge\bfseries KỸ THUẬT LẬP TRÌNH\\[4pt]\Huge\bfseries TRÍ TUỆ NHÂN TẠO};
+  \node[anchor=north] at (297.6,424) {\LARGE\bfseries @@BIA@@};
+  \node[anchor=north] at (297.6,530) {\large\begin{tabular}{@{}ll@{}}\bfseries GVHD: & TS. Đặng Văn Thìn\\\bfseries Lớp: & CS311.R11\end{tabular}};
+  \node[anchor=north] at (297.6,600) {\large\bfseries SINH VIÊN THỰC HIỆN};
+  \node[anchor=north] at (297.6,628) {\large\begin{tabular}{@{}rll@{}}1. & Bạch Chấn Hưng & 24520583\\2. & Lê Song Hùng & 24520595\end{tabular}};
+  \node[anchor=north] at (297.6,743) {\large\bfseries TP. HỒ CHÍ MINH, THÁNG 12/2026};
+\end{tikzpicture}
+\end{titlepage}
+
+\setcounter{page}{1}
+\begin{abstract}
+@@TOMTAT@@
+\end{abstract}
+
+@@NOIDUNG@@
+
+\end{document}

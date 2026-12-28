@@ -8,5 +8,4 @@ report/huong_dan_thuyet_trinh.md
 data/raw/
 data/processed/index.npz
 results/cache/
-report/bao_cao.html
 node_modules/

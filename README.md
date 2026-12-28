@@ -112,7 +112,7 @@ python -m eval.manual agree                           # so chương trình chấ
 - Đổi mô hình: `ollama pull llama3.2:3b`, rồi `$env:RAG_MODEL = "llama3.2:3b"`.
 - Mô tả các tập dữ liệu: [data/eval/README.md](data/eval/README.md).
 
-Dựng lại báo cáo và slide (cần Microsoft Edge và Node.js):
+Dựng lại báo cáo và slide (cần Microsoft Edge, [Tectonic](https://tectonic-typesetting.github.io) và Node.js). Cũng có thể đưa thư mục `report/latex` lên Overleaf, mở `bao_cao.tex` và chọn XeLaTeX.
 
 ```powershell
 python report/build_report.py
