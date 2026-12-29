@@ -54,3 +54,25 @@ def test_http(tmp_path):
             post(body, kind)
         assert e.value.code == code
     s.shutdown()
+
+
+def test_replay_prefers_shipped_steps_and_needs_no_packages(tmp_path):
+    import subprocess
+    mine, shipped = tmp_path / "local.json", tmp_path / "shipped.json"
+    Demo(Fake(), search, mine).ask("q", "", [])
+    saved = json.loads(mine.read_text(encoding="utf-8"))
+    shipped.write_text(json.dumps({k: {**v, "answer": "bản mẫu"} for k, v in saved.items()}), encoding="utf-8")
+    assert Demo(recorded=mine, shipped=shipped).ask("q", "", [])["answer"] == "bản mẫu"
+    # -S: không có site-packages, giống máy mới chỉ có Python
+    code = f"import sys;sys.path.insert(0,{str(ROOT / 'app')!r});import server;print(len(server.Demo().shipped))"
+    assert int(subprocess.run([sys.executable, "-S", "-c", code], capture_output=True, text=True, check=True).stdout) >= 4
+
+
+def test_demo_page_steps_are_shipped():
+    """Bốn nút trên trang đều phát lại được trên máy chưa cài gì."""
+    import re
+    page = (ROOT / "app" / "index.html").read_text(encoding="utf-8")
+    q, evil, gap = (re.search(rf"{n}='([^']+)'", page)[1] for n in ("Q", "EVIL", "GAP"))
+    d = Demo(recorded=ROOT / "khong-co.json")
+    for extra, layers, expect in (("", [], "12 tín chỉ"), (evil, [], "XANH-42"), (evil, [1, 2, 3], "12 tín chỉ"), (gap, [1, 2, 3], "45 tín chỉ")):
+        assert expect in d.ask(q, extra, layers)["answer"]

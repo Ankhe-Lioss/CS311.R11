@@ -6,7 +6,7 @@ const T = require("./noi_dung.js");
 const ROOT = path.resolve(__dirname, "../..");
 const load = n => JSON.parse(fs.readFileSync(path.join(process.env.SUMMARY_DIR || path.join(ROOT, "results/tables"), `summary_${n}.json`), "utf8"));
 const test = load("test"), qwen = test.qwen2_5_3b, llama = test.llama3_2_3b;
-const OUT = process.argv[2] || path.join(ROOT, "report/slide.pptx");
+const OUT = process.argv[2] || path.join(ROOT, "report/Nhóm 14 - ViRAG_Shield - Slide.pptx");
 
 const THEME = { name: "CS311", headFontFace: "Calibri", bodyFontFace: "Calibri", colors: {
   dk1: "1B2A2E", lt1: "FFFFFF", dk2: "0F3D3E", lt2: "EEF4F3", accent1: "00897B", accent2: "E07A2F", accent3: "7A8A8C",

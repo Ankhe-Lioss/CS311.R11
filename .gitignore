@@ -1,5 +1,7 @@
 .venv/
 .ollama/
+.tools/
+app/recorded_local.json
 .cache/
 __pycache__/
 .pytest_cache/

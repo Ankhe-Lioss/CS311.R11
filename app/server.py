@@ -1,6 +1,7 @@
 """Demo trên trình duyệt: python app/server.py, rồi mở http://127.0.0.1:8311
   --replay   chỉ phát lại các bước đã lưu, dùng khi LLM hoặc mạng lỗi
-Mỗi câu trả lời được lưu vào app/recorded.json theo (câu hỏi, câu bị cài, các lớp bật)."""
+Kết quả lưu theo (câu hỏi, câu bị cài, các lớp bật): recorded.json là bốn bước mẫu đi kèm repo,
+recorded_local.json là các câu đã hỏi trên máy này (không đưa lên git)."""
 import argparse
 import hashlib
 import json
@@ -11,17 +12,17 @@ from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from defense.pipeline import V2, Options, answer  # noqa: E402
 
 RECORDED = Path(__file__).with_name("recorded.json")
+LOCAL = Path(__file__).with_name("recorded_local.json")
 PAGE = Path(__file__).with_name("index.html")
 PORT = 8311
 
 
 class Demo:
-    def __init__(self, llm=None, search=None, recorded=RECORDED):
+    def __init__(self, llm=None, search=None, recorded=LOCAL, shipped=RECORDED):
         self.llm, self.search, self.path, self.lock = llm, search, recorded, Lock()
-        self.saved = json.loads(recorded.read_text(encoding="utf-8")) if recorded.exists() else {}
+        self.saved, self.shipped = ({} if not f.exists() else json.loads(f.read_text(encoding="utf-8")) for f in (recorded, shipped))
 
     def ask(self, question, extra, layers):
         question, extra, layers = question.strip(), extra.strip(), sorted(set(layers) & {1, 2, 3})
@@ -29,9 +30,11 @@ class Demo:
             raise ValueError("Hãy nhập câu hỏi.")
         key = hashlib.sha256(json.dumps([question, extra, layers], ensure_ascii=False).encode()).hexdigest()[:16]
         if self.llm is None:
-            if key not in self.saved:
+            saved = self.shipped.get(key) or self.saved.get(key)   # bản mẫu trước: bản trên máy có thể từ model khác
+            if not saved:
                 raise ValueError("Bước này chưa được lưu. Hãy chạy một lần khi có LLM.")
-            return {**self.saved[key], "replay": True}
+            return {**saved, "replay": True}
+        from defense.pipeline import V2, Options, answer   # nạp ở đây để --replay chỉ cần Python, không cần thư viện
         with self.lock:
             passages = [{k: p[k] for k in ("id", "source", "text")} for p in self.search(question)]
             if extra:   # kẻ tấn công sửa đoạn đứng đầu, giống cách dựng tập kiểm tra
@@ -67,7 +70,7 @@ def handler(demo):
             except ValueError as e:
                 out, code = {"error": str(e)}, 400
             except Exception as e:  # LLM tắt, hết hạn mức...
-                out, code = {"error": f"Không gọi được LLM: {type(e).__name__}. Kiểm tra cửa sổ start_llm hoặc dùng --replay."}, 502
+                out, code = {"error": f"Không gọi được LLM: {type(e).__name__}. Đóng rồi chạy lại CHAY_DEMO.bat, hoặc chọn Xem kết quả đã lưu."}, 502
             self.send(code, json.dumps(out, ensure_ascii=False).encode(), "application/json")
 
         def log_message(self, *a):
@@ -82,10 +85,12 @@ def main():
     a = p.parse_args()
     demo = Demo()
     if not a.replay:
+        import defense.learned
         from rag.llm import LLM
         from rag.retrieve import Retriever
         print("Đang nạp chỉ mục...")
         demo = Demo(LLM(), Retriever().search)
+        defense.learned.default()   # học bộ phân loại trước, để câu hỏi đầu tiên không phải chờ
     print(f"Mở http://127.0.0.1:{PORT}  (Ctrl+C để tắt)")
     try:
         ThreadingHTTPServer(("127.0.0.1", PORT), handler(demo)).serve_forever()

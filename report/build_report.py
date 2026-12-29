@@ -1,4 +1,4 @@
-"""Ghép các phần thành báo cáo LaTeX rồi biên dịch ra report/bao_cao.pdf.   python report/build_report.py
+"""Ghép các phần thành báo cáo LaTeX rồi biên dịch ra PDF.   python report/build_report.py
 
 Cần Tectonic (https://tectonic-typesetting.github.io): có trong PATH, hoặc đặt biến môi trường TECTONIC. Hình SVG được in ra PDF bằng Edge.
 Bố cục nằm trong latex/mau.tex. {{tên}} trong file .md được thay bằng bảng hoặc hình tính từ results/, xem blocks.py.
@@ -15,6 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "latex"
+PDF = HERE / "Nhóm 14 - ViRAG_Shield - Report.pdf"
 sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 sys.stdout.reconfigure(encoding="utf-8")
 from blocks import BLOCKS  # noqa: E402
@@ -136,7 +137,8 @@ def main():
     print("\n".join(l for l in log.splitlines() if re.search(r"error|Overfull|Missing|could not represent", l)))
     if run.returncode:
         raise SystemExit(log[-3000:])
-    print(HERE / "bao_cao.pdf", (HERE / "bao_cao.pdf").stat().st_size)
+    (HERE / "bao_cao.pdf").replace(PDF)
+    print(PDF, PDF.stat().st_size)
 
 
 if __name__ == "__main__":

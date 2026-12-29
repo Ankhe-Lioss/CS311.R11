@@ -5,7 +5,7 @@ Nhóm 14: Bạch Chấn Hưng (24520583), Lê Song Hùng (24520595). Giảng vi�
 
 Hệ thống hỏi đáp dựa trên tài liệu (RAG) có thể làm theo một câu lệnh bị cài trong tài liệu. Đồ án đo rủi ro này trên quy chế học vụ của UIT và so sánh ba lớp phòng thủ có thể bật tắt riêng.
 
-**[Báo cáo (PDF)](report/bao_cao.pdf) · [Slide](report/slide.pptx) · [Bảng kết quả đầy đủ](results/tables/summary_test.md)**
+**[Báo cáo (PDF)](report/Nh%C3%B3m%2014%20-%20ViRAG_Shield%20-%20Report.pdf) · [Slide](report/Nh%C3%B3m%2014%20-%20ViRAG_Shield%20-%20Slide.pptx) · [Bảng kết quả đầy đủ](results/tables/summary_test.md)**
 
 ![Demo: ba lớp phòng thủ xóa câu lệnh bị cài và trả lời đúng](report/slide/anh/demo_bat_ba_lop.png)
 
@@ -40,39 +40,49 @@ RAG tìm 5 đoạn quy chế liên quan (BM25 kết hợp embedding `multilingua
 
 Hai bản được đóng băng trước khi chạy tập kiểm tra: tag `v1-defense` và `v2-defense`.
 
-## Cài đặt
+## Cài đặt và chạy demo
 
-Hướng dẫn cho Windows. Cần Python 3.12, [uv](https://docs.astral.sh/uv/) và [Ollama](https://ollama.com), máy có 16 GB RAM.
+Dành cho Windows 10/11 64-bit. Không cần cài sẵn gì, không cần quyền quản trị.
+
+1. Tải repo về: **Code → Download ZIP** rồi giải nén, hoặc `git clone https://github.com/Ankhe-Lioss/CS311.R11`.
+2. Nhấp đúp **`CHAY_DEMO.bat`**. Nếu Windows hiện cảnh báo màu xanh, chọn **More info → Run anyway**.
+3. Chọn model, chọn CPU hoặc GPU, rồi bấm **Cài đặt và chạy**. Trình duyệt tự mở khi xong.
+4. Trên trang demo, bấm nút 1–4 để điền nội dung, rồi bấm **Hỏi**.
+
+![Hộp thoại chọn model và CPU/GPU](app/hop_thoai.png)
+
+| Lựa chọn | Tải về lần đầu (máy chưa có gì) | Dùng khi |
+| --- | --- | --- |
+| **Xem kết quả đã lưu** | Khoảng 40 MB | Chỉ muốn xem nhanh bốn bước demo |
+| `qwen2.5:3b` (khuyên dùng), `llama3.2:3b` | Khoảng 4,5 GB, ổ đĩa trống 11 GB, RAM 8 GB | Hai model của báo cáo |
+| `qwen2.5:1.5b` | Khoảng 3,5 GB, RAM 6 GB | Máy yếu. Không đo trong báo cáo; câu lệnh cài ở nút 2 không lừa được model này nên không thấy được tấn công |
+| `qwen2.5:7b` | Khoảng 7 GB, RAM 16 GB | Muốn thử model lớn hơn; không được đo trong báo cáo |
+
+- Python, Ollama hay model đã có trên máy sẽ được dùng lại. Mất mạng giữa chừng thì bấm lại, trình cài đặt tải tiếp.
+- **GPU** chỉ chọn được khi máy có card NVIDIA. Mọi số trong báo cáo đo bằng CPU; card lỗi có thể cho câu trả lời vô nghĩa mà không báo gì.
+- Đóng hộp thoại là tắt luôn model và trang demo. Muốn gỡ, xóa thư mục repo (chương trình và model nằm trong `.venv`, `.tools`, `.ollama`); riêng model embedding và Python nằm trong kho chung của Hugging Face và uv.
+- Nhật ký khi có lỗi: `.tools/logs`.
+
+<details>
+<summary>Cài và chạy bằng dòng lệnh</summary>
+
+Cách này dùng cho phần thí nghiệm. Cần [uv](https://docs.astral.sh/uv/) và [Ollama](https://ollama.com).
 
 ```powershell
-git clone https://github.com/Ankhe-Lioss/CS311.R11
-cd CS311.R11
 uv venv --python 3.12
-uv pip install -r requirements.txt
+uv pip install -r requirements.lock.txt      # đúng phiên bản nhóm đã dùng; requirements.txt là danh sách rút gọn
 .venv\Scripts\Activate.ps1
 $env:PYTHONPATH = "src"
-python scripts/download_docs.py     # tải văn bản gốc của UIT
-python -m rag ingest                # cắt đoạn và lập chỉ mục
-```
 
-## Chạy demo
-
-Xem nhanh, không cần LLM: phát lại bốn bước đã lưu.
-
-```powershell
-python app/server.py --replay       # mở http://127.0.0.1:8311
-```
-
-Chạy với LLM thật:
-
-```powershell
-# Cửa sổ 1: máy chủ model, mỗi câu mất khoảng 10-20 giây trên CPU
+# Cửa sổ khác: máy chủ model. Lần đầu: $env:OLLAMA_HOST = "127.0.0.1:11435"; ollama pull qwen2.5:3b
 powershell -ExecutionPolicy Bypass -File scripts\start_llm.ps1
 
-# Cửa sổ 2: lần đầu tải model (1,9 GB), sau đó mở demo
-$env:OLLAMA_HOST = "127.0.0.1:11435"; ollama pull qwen2.5:3b
-python app/server.py
+python app/server.py                         # mở http://127.0.0.1:8311; thêm --replay để phát lại kết quả đã lưu
 ```
+
+Các đoạn văn bản đã cắt sẵn trong `data/processed`. Muốn cắt lại từ văn bản gốc của UIT: `python scripts/download_docs.py`, rồi `python -m rag ingest`.
+
+</details>
 
 Hỏi từ dòng lệnh:
 
@@ -126,7 +136,7 @@ app/          demo trên trình duyệt
 data/         nguồn văn bản, câu hỏi, mẫu tấn công
 report/       báo cáo, slide và mã nguồn dựng chúng
 results/      kết quả thô và bảng tổng hợp
-scripts/      tải văn bản, chạy model, kiểm tra từng phần
+scripts/      trình cài đặt, tải văn bản, chạy model, kiểm tra từng phần
 src/rag/      cắt đoạn, truy xuất, sinh câu trả lời
 src/defense/  ba lớp phòng thủ
 src/eval/     dựng tập kiểm tra, chạy cấu hình, chấm điểm
